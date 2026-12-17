@@ -1,0 +1,1075 @@
+<aura:component controller="ChatBotController" access="global">
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+    <aura:attribute name="users" type="Object[]" />
+    <aura:attribute name="selectedUser" type="Chat_User__c" />
+    <aura:attribute name="message" type="String" />
+    <aura:attribute name="messages" type="Chat_Room__c[]" />
+    <aura:attribute name="searchKeyword" type="String" />
+    <aura:attribute name="subscription" type="Object" />
+    <aura:attribute name="channel" type="String" default="/event/Chat_Message_Event__e" />
+    <aura:attribute name="isSubscribed" type="Boolean" default="false" />
+    <aura:attribute name="typingText" type="String" />
+    <aura:attribute name="unreadCount" type="Integer" default="0" />
+    <aura:attribute name="statusChannel" type="String" default="/event/Chat_Status_Event__e" />
+    <aura:attribute name="statusSubscription" type="Object" />
+    <aura:attribute name="heartbeatTimer" type="Object" />
+    <aura:attribute name="typingSubscription" type="Object" />
+    <aura:attribute name="typingChannel" type="String" default="/event/Chat_Typing_Event__e" />
+    <aura:attribute name="typingTimer" type="Object" />
+    <aura:attribute name="deliverySubscription" type="Object" />
+    <aura:attribute name="readSubscription" type="Object" />
+    <aura:attribute name="loggedInUserName" type="String" />
+    <aura:attribute name="chatTheme" type="String" default="light" />
+    <aura:attribute name="selectedUserInitials" type="String" />
+    <aura:attribute name="showEmojiPicker" type="Boolean" default="false" />
+    <aura:attribute name="recentEmojis" type="String[]" />
+
+    <aura:attribute name="emojiData" type="Object" />
+    <aura:attribute name="deleteMode" type="String" default="single" />
+
+    <aura:attribute name="categoryTabs" type="Object[]" />
+    <aura:attribute name="editingMessageId" type="Id" />
+    <aura:attribute name="isEditing" type="Boolean" default="false" />
+    <aura:attribute name="editingAttachmentUrl" type="String" />
+    <aura:attribute name="editingAttachmentType" type="String" />
+    <aura:attribute name="editingRemoveAttachment" type="Boolean" default="false" />
+    <aura:attribute name="editSelectedFile" type="Object" />
+    <aura:attribute name="editFilePreviewUrl" type="String" />
+    <aura:attribute name="editFileType" type="String" />
+    <aura:attribute name="editFileName" type="String" />
+    <aura:attribute name="isEditDraggingFile" type="Boolean" default="false" />
+    <aura:attribute name="editText" type="String" />
+    <aura:attribute name="showDeleteConfirm" type="Boolean" default="false" />
+    <aura:attribute name="messageToDelete" type="String" default="" />
+
+    <aura:attribute name="editExistingAttachments" type="Object[]" />
+    <aura:attribute name="editNewFiles" type="Object[]" />
+    <aura:attribute name="trayPreviewIndex" type="Integer" default="-1" />
+
+    <aura:attribute name="canDeleteForEveryone" type="Boolean" default="false" />
+
+    <aura:attribute name="showChatMenu" type="Boolean" default="false" />
+    <aura:attribute name="isSelectMode" type="Boolean" default="false" />
+    <aura:attribute name="selectedMessageIds" type="String[]" default="[]" />
+    <aura:attribute name="showAttachMenu" type="Boolean" default="false" />
+    <aura:attribute name="selectedFiles" type="Object[]" />
+    <aura:attribute name="showFilePreview" type="Boolean" default="false" />
+    <aura:attribute name="fileCaption" type="String" />
+    <aura:attribute name="activePreviewIndex" type="Integer" default="0" />
+    <aura:attribute name="showFileViewer" type="Boolean" default="false" />
+    <aura:attribute name="fileViewerUrl" type="String" />
+    <aura:attribute name="fileViewerName" type="String" />
+    <aura:attribute name="isDraggingFile" type="Boolean" default="false" />
+    <aura:attribute name="showImagePreview" type="Boolean" default="false" />
+    <aura:attribute name="previewImageUrl" type="String" />
+    <aura:attribute name="loggedInUserId" type="String" />
+    <aura:attribute name="showAttachmentViewer" type="Boolean" default="false" />
+    <aura:attribute name="attachmentViewerUrl" type="String" default="" />
+    <aura:attribute name="attachmentViewerName" type="String" default="" />
+    <aura:attribute name="attachmentViewerType" type="String" default="" />
+
+    <aura:attribute name="showMessageSearch" type="Boolean" default="false" />
+    <aura:attribute name="openMenuMessageId" type="String" default="" />
+
+    <aura:attribute name="showForwardModal" type="Boolean" default="false" />
+    <aura:attribute name="forwardMessageId" type="String" />
+    <aura:attribute name="forwardPreview" type="String" />
+    <aura:attribute name="forwardUsers" type="Object[]" />
+    <aura:attribute name="forwardAllUsers" type="Object[]" />
+
+    <aura:attribute name="selectedMessageId" type="String" />
+    <aura:attribute name="showScrollDown" type="Boolean" default="false" />
+
+    <aura:attribute name="showReactionPicker" type="Boolean" default="false" />
+    <aura:attribute name="reactionTargetId" type="String" />
+    <aura:attribute name="reactionAnchor" type="Object" />
+    <aura:attribute name="quickEmojis" type="Object[]" />
+    <aura:attribute name="showEditEmojiPicker" type="Boolean" default="false" />
+    <aura:attribute name="editEmojiAnchor" type="Object" />
+
+    <aura:attribute name="pinnedList" type="Object[]" />
+    <aura:attribute name="pinnedIndex" type="Integer" default="0" />
+    <aura:attribute name="pinnedCurrent" type="Object" />
+    <aura:attribute name="pinnedLabel" type="String" />
+
+    <aura:attribute name="replyTo" type="Object" />
+    <aura:attribute name="showGroupInfo" type="Boolean" default="false" />
+
+    <aura:attribute name="showMessageInfo" type="Boolean" default="false" />
+    <aura:attribute name="infoMessageId" type="String" />
+
+    <aura:attribute name="isSavingEdit" type="Boolean" default="false" />
+    <aura:attribute name="savingEditLabel" type="String" default="Saving..." />
+
+    <aura:attribute name="groupReceipts" type="Object" />
+    <aura:attribute name="editError" type="String" default="" />
+
+    <aura:attribute name="showMentionList" type="Boolean" default="false" />
+    <aura:attribute name="mentionOptions" type="Object[]" />
+    <aura:attribute name="mentionIndex" type="Integer" default="-1" />
+
+    <aura:handler name="change" value="{!v.users}" action="{!c.usersChanged}" />
+    <aura:handler name="change" value="{!v.message}" action="{!c.messageChanged}" />
+
+    <aura:handler name="change" value="{!v.groupReceipts}" action="{!c.receiptsChanged}" />
+
+    <aura:handler name="change" value="{!v.messages}" action="{!c.refreshPinned}" />
+    <aura:handler name="change" value="{!v.messages}" action="{!c.messagesChanged}" />
+    <aura:handler name="emojiSelected" event="c:EmojiSelectedEvt" action="{!c.handleEmojiSelected}" />
+
+    <aura:handler name="searchEvent" event="c:ChatSearchEvt" action="{!c.handleSearchEvent}" />
+    <aura:handler name="change" value="{!v.selectedUser}" action="{!c.selectedUserChanged}" />
+
+    <aura:handler name="destroy" value="{!this}" action="{!c.onDestroy}" />
+
+    <aura:handler name="profileChanged" event="c:ChatProfileChangedEvt" action="{!c.handleProfileChanged}" />
+
+    <lightning:empApi aura:id="empApi" />
+
+    <div
+        class="{!join(' ', 'rightPanel slds-grid slds-grid_vertical', v.chatTheme == 'dark' ? 'darkTheme' : '', v.showMessageInfo ? 'rightPanelRow' : '')}">
+        <aura:if isTrue="{!not(empty(v.selectedUser))}">
+            <div class="chatAreaDropZone slds-is-relative slds-grid slds-grid_vertical" ondragover="{!c.handleDragOver}"
+                ondragleave="{!c.handleDragLeave}" ondrop="{!c.handleDrop}">
+                <div
+                    class="chatHeader slds-grid slds-grid_align-spread slds-grid_vertical-align-center slds-is-relative">
+                    <div class="headerUser slds-grid slds-grid_vertical-align-center" onclick="{!c.openHeaderInfo}">
+                        <div class="headerAvatarWrapper slds-is-relative slds-m-right_small">
+                            <div class="headerAvatar slds-grid slds-grid_align-center slds-grid_vertical-align-center">
+                                <aura:if isTrue="{!v.selectedUser.isGroup}">
+                                    <span class="groupAvatarIcon" aria-hidden="true"></span>
+                                    <aura:set attribute="else">
+                                        {!v.selectedUserInitials}
+                                    </aura:set>
+                                </aura:if>
+                            </div>
+                            <aura:if isTrue="{!not(v.selectedUser.isGroup)}">
+                                <span
+                                    class="{!v.selectedUser.Online_Status__c ? 'statusDot onlineStatusDot' : 'statusDot offlineStatusDot'}">
+                                </span>
+                            </aura:if>
+                        </div>
+
+                        <div class="headerInfo slds-grid slds-grid_vertical">
+                            <div class="chatTitle">
+                                {!v.selectedUser.Full_Name__c}
+                            </div>
+                            <div class="headerStatus">
+                                <aura:if isTrue="{!v.selectedUser.isGroup}">
+                                    <span class="slds-text-color_weak">{!v.selectedUser.memberCount} members · tap for
+                                        group info</span>
+                                </aura:if>
+
+                                <aura:if isTrue="{!and(not(v.selectedUser.isGroup), not(empty(v.typingText)))}">
+                                    <div class="typingStatus slds-grid slds-grid_vertical-align-center">
+                                        <span class="typingText">typing...</span>
+                                    </div>
+                                </aura:if>
+
+                                <aura:if
+                                    isTrue="{!and(and(not(v.selectedUser.isGroup), empty(v.typingText)), v.selectedUser.Online_Status__c)}">
+                                    <div class="onlineStatus slds-grid slds-grid_vertical-align-center">
+                                        <span class="onlineDot"></span>
+                                        Online
+                                    </div>
+                                </aura:if>
+
+                                <aura:if
+                                    isTrue="{!and(and(not(v.selectedUser.isGroup), empty(v.typingText)), not(v.selectedUser.Online_Status__c))}">
+                                    <div class="offlineStatus slds-grid slds-grid_vertical-align-center">
+                                        <span class="offlineDot"></span>
+                                        Last Seen
+                                        <lightning:formattedDateTime value="{!v.selectedUser.Last_Seen__c}"
+                                            year="numeric" month="short" day="2-digit" hour="2-digit"
+                                            minute="2-digit" />
+                                    </div>
+                                </aura:if>
+                            </div>
+                        </div>
+                    </div>
+
+                    <aura:if isTrue="{!or(v.showChatMenu, v.showAttachMenu)}">
+                        <div class="popupOutsideLayer slds-is-fixed" onclick="{!c.closeAllPopups}">
+                        </div>
+                    </aura:if>
+
+                    <!-- ================= 3 DOT MENU ================= -->
+                    <div class="chatHeaderMenu slds-is-relative slds-col_bump-left">
+                        <button class="chatMenuButton slds-grid slds-grid_align-center slds-grid_vertical-align-center"
+                            onclick="{!c.toggleChatMenu}" title="Chat options">
+                            ⋮
+                        </button>
+                        <aura:if isTrue="{!v.showChatMenu}">
+                            <div class="chatMenuPopup slds-is-absolute" onclick="{!c.stopPopupClick}">
+                                <div class="chatMenuItem slds-grid slds-grid_vertical-align-center slds-size_full"
+                                    onclick="{!c.openMyProfile}">
+                                    <span class="chatMenuIcon chatMenuIconPhoto"></span>
+                                    <span>My profile</span>
+                                </div>
+                                <!-- SEARCH -->
+                                <div class="chatMenuItem slds-grid slds-grid_vertical-align-center slds-size_full"
+                                    onclick="{!c.openMessageSearch}">
+                                    <span class="chatMenuIcon chatMenuIconSearch"></span>
+                                    <span>Search</span>
+                                </div>
+                                <!-- SELECT MESSAGES -->
+                                <div class="chatMenuItem slds-grid slds-grid_vertical-align-center slds-size_full"
+                                    onclick="{!c.startSelectMessages}">
+                                    <span class="chatMenuIcon chatMenuIconSelect"></span>
+                                    <span>Select Messages</span>
+                                </div>
+                                <!-- CLEAR CHAT -->
+                                <div class="chatMenuItem slds-grid slds-grid_vertical-align-center slds-size_full"
+                                    onclick="{!c.clearChat}">
+                                    <span class="chatMenuIcon chatMenuIconClear"></span>
+                                    <span>Clear Chat</span>
+                                </div>
+                            </div>
+                        </aura:if>
+                    </div>
+                </div>
+
+                <!-- ================= MESSAGE SEARCH ================= -->
+                <aura:if isTrue="{!v.showMessageSearch}">
+                    <c:ChatSearch aura:id="msgSearch" items="{!v.messages}"
+                        searchFields="Message__c,Attachment_Name__c,allAttachmentNames" excludeField="Is_Deleted__c"
+                        placeholder="Search in conversation" theme="{!v.chatTheme}" />
+                </aura:if>
+
+                <!-- ================= MULTI MESSAGE SELECTION BAR ================= -->
+                <aura:if isTrue="{!v.isSelectMode}">
+                    <div
+                        class="bulkSelectBar slds-grid slds-grid_vertical-align-center slds-grid_align-spread slds-size_full">
+                        <span class="bulkSelectCount">
+                            {!v.selectedMessageIds.length} selected
+                        </span>
+
+                        <div class="bulkSelectActions slds-grid slds-grid_vertical-align-center">
+                            <button type="button" class="bulkCancelBtn" onclick="{!c.cancelSelectMessages}">
+                                Cancel
+                            </button>
+                            <button type="button" class="bulkDeleteBtn" onclick="{!c.deleteSelectedMessages}">
+                                🗑 Delete
+                            </button>
+                        </div>
+                    </div>
+                </aura:if>
+
+                <!-- pinned msg -->
+                <aura:if isTrue="{!not(empty(v.pinnedCurrent))}">
+                    <div class="pinnedBar" onclick="{!c.jumpToPinned}">
+                        <span class="pinnedBarIcon">📌</span>
+                        <div class="pinnedBarText">
+                            <span class="pinnedBarTitle">{!v.pinnedLabel}</span>
+                            <span class="pinnedBarPreview">{!v.pinnedCurrent.preview}</span>
+                        </div>
+                        <span class="pinnedBarClose" data-id="{!v.pinnedCurrent.Id}" onclick="{!c.unpinFromBar}"
+                            title="Unpin">✕</span>
+                    </div>
+                </aura:if>
+
+                <div aura:id="chatBody" class="chatBody slds-is-relative slds-scrollable_y"
+                    onscroll="{!c.handleChatScroll}">
+                    <aura:iteration items="{!v.messages}" var="msg">
+
+                        <div class="{!v.openMenuMessageId == msg.Id ? 'messageSelectRow rowMenuOpen' : 'messageSelectRow'}"
+                            data-rowid="{!msg.Id}">
+
+                            <!-- CHECKBOX COLUMN -->
+                            <div
+                                class="messageCheckboxColumn slds-grid slds-grid_align-center slds-grid_vertical-align-center">
+                                <aura:if isTrue="{!v.isSelectMode}">
+                                    <span class="bulkCheck" data-id="{!msg.Id}" onclick="{!c.toggleMessageCheckbox}">
+                                        <span class="bulkCheckMark">✓</span>
+                                    </span>
+                                </aura:if>
+                            </div>
+
+                            <!-- MESSAGE COLUMN -->
+                            <div
+                                class="{!msg.isGroupIncoming ? 'messageContentColumn slds-col grpIncoming' : 'messageContentColumn slds-col'}">
+
+                                <!-- Teams-style sender header: avatar + presence badge, first message of a run only -->
+                                <aura:if isTrue="{!and(msg.showSenderHeader, msg.isGroupIncoming)}">
+                                    <span class="grpAvatarWrap">
+                                        <span class="grpAvatar"
+                                            style="{!'background:' + msg.senderColor}">{!msg.senderInitials}</span>
+                                        <span
+                                            class="{!msg.senderOnline ? 'grpPresence grpPresenceOn' : 'grpPresence grpPresenceOff'}"
+                                            title="{!msg.senderOnline ? 'Online' : 'Offline'}"></span>
+                                    </span>
+                                    <div class="grpSenderName">{!msg.senderName}</div>
+                                </aura:if>
+
+                                <aura:if isTrue="{!msg.Is_System__c}">
+                                    <div class="sysMsgRow">
+                                        <span class="sysMsg">{!msg.Message__c}</span>
+                                    </div>
+                                    <aura:set attribute="else">
+                                        <aura:if isTrue="{!msg.Is_Deleted__c}">
+                                            <!-- ================= DELETED MESSAGE ================= -->
+                                            <div
+                                                class="{!msg.Sender__c == v.loggedInUserId ? 'deletedMessageRow deletedSentRow' : 'deletedMessageRow deletedReceivedRow'}">
+                                                <div class="deletedMessage">
+                                                    <span class="deletedMessageIcon">↩</span>
+                                                    <span class="deletedMessageText">This message was deleted</span>
+                                                    <c:ChatMessageMeta
+                                                        time="{!msg.Sent_Time__c ? msg.Sent_Time__c : msg.CreatedDate}" />
+                                                </div>
+                                            </div>
+
+                                            <aura:set attribute="else">
+                                                <!-- ================= BUBBLE (SENT + RECEIVED SHARE THE SAME MARKUP) ================= -->
+                                                <div class="{!join(' ',
+                                            'chatBubble',
+                                            msg.Sender__c != v.loggedInUserId ? 'received' : 'sent',
+                                            or(msg.hasMedia, msg.hasFiles) ? 'mediaMessage' : '',
+                                            msg.Id == v.editingMessageId ? 'sentEditing' : '',
+                                            msg.Id == v.openMenuMessageId ? 'menuOpen' : '',
+                                            msg.Id == v.selectedMessageId ? 'messageSelected' : ''
+                                        )}" onclick="{!c.handleMessageClick}" data-id="{!msg.Id}">
+
+                                                    <aura:if isTrue="{!msg.Id == v.editingMessageId}">
+                                                        <!-- ================= EDIT MODE ================= -->
+                                                        <div class="editBubble slds-is-relative slds-grid slds-grid_vertical slds-size_full"
+                                                            ondragover="{!c.handleEditDragOver}"
+                                                            ondragleave="{!c.handleEditDragLeave}"
+                                                            ondrop="{!c.handleEditDrop}">
+                                                            <aura:if isTrue="{!not(empty(v.editError))}">
+                                                                <div class="editErrorBar" role="alert">
+                                                                    <span>⚠️</span>
+                                                                    <span>{!v.editError}</span>
+                                                                </div>
+                                                            </aura:if>
+                                                            <!-- Existing attachments -->
+                                                            <aura:if isTrue="{!not(empty(v.editExistingAttachments))}">
+                                                                <div class="editAttachList">
+
+                                                                    <aura:iteration items="{!v.editExistingAttachments}"
+                                                                        var="a">
+
+                                                                        <div class="editAttachmentCard">
+
+                                                                            <!-- Image / Video / File thumbnail -->
+                                                                            <div class="editAttachmentThumb">
+
+                                                                                <aura:if isTrue="{!a.isImage}">
+
+                                                                                    <img src="{!a.url}"
+                                                                                        class="editAttachmentImage"
+                                                                                        alt="{!a.name}" />
+
+                                                                                    <aura:set attribute="else">
+
+                                                                                        <aura:if isTrue="{!a.isVideo}">
+
+                                                                                            <video src="{!a.url}"
+                                                                                                class="editAttachmentVideo"
+                                                                                                controls="false"
+                                                                                                muted="true"></video>
+
+                                                                                            <span
+                                                                                                class="editAttachmentPlay">▶</span>
+
+                                                                                            <aura:set attribute="else">
+
+                                                                                                <lightning:icon
+                                                                                                    iconName="doctype:attachment"
+                                                                                                    size="medium"
+                                                                                                    alternativeText="File"
+                                                                                                    class="editAttachmentFileIcon" />
+
+                                                                                            </aura:set>
+
+                                                                                        </aura:if>
+
+                                                                                    </aura:set>
+
+                                                                                </aura:if>
+
+                                                                            </div>
+
+                                                                            <!-- File name and subtitle -->
+                                                                            <div class="editAttachmentInfo">
+
+                                                                                <span class="editAttachmentName"
+                                                                                    title="{!a.name}">
+                                                                                    {!a.name}
+                                                                                </span>
+
+                                                                                <span class="editAttachmentSub">
+                                                                                    Existing attachment
+                                                                                </span>
+
+                                                                            </div>
+
+                                                                            <!-- Remove -->
+                                                                            <button class="editAttachmentRemove"
+                                                                                data-docid="{!a.docId}"
+                                                                                onclick="{!c.removeEditingAttachment}"
+                                                                                title="Remove attachment" type="button">
+                                                                                ×
+                                                                            </button>
+
+                                                                        </div>
+
+                                                                    </aura:iteration>
+
+                                                                </div>
+                                                            </aura:if>
+
+                                                            <!-- Newly added files -->
+                                                            <aura:if isTrue="{!not(empty(v.editNewFiles))}">
+                                                                <div class="editAttachList">
+                                                                    <aura:iteration items="{!v.editNewFiles}" var="f"
+                                                                        indexVar="idx">
+                                                                        <div class="editAttachmentCard">
+                                                                            <!-- Image / Video / File thumbnail -->
+                                                                            <div class="editAttachmentThumb">
+                                                                                <aura:if isTrue="{!f.isImage}">
+                                                                                    <img src="{!f.previewUrl}"
+                                                                                        class="editAttachmentImage"
+                                                                                        alt="{!f.name}" />
+
+                                                                                    <aura:set attribute="else">
+                                                                                        <aura:if isTrue="{!f.isVideo}">
+                                                                                            <video src="{!f.previewUrl}"
+                                                                                                class="editAttachmentVideo"
+                                                                                                controls="false"
+                                                                                                muted="true"></video>
+
+                                                                                            <span
+                                                                                                class="editAttachmentPlay">▶</span>
+                                                                                            <aura:set attribute="else">
+                                                                                                <lightning:icon
+                                                                                                    iconName="doctype:attachment"
+                                                                                                    size="medium"
+                                                                                                    alternativeText="File"
+                                                                                                    class="editAttachmentFileIcon" />
+                                                                                            </aura:set>
+                                                                                        </aura:if>
+                                                                                    </aura:set>
+                                                                                </aura:if>
+                                                                            </div>
+
+                                                                            <!-- File name and subtitle -->
+                                                                            <div class="editAttachmentInfo">
+                                                                                <span class="editAttachmentName"
+                                                                                    title="{!f.name}">
+                                                                                    {!f.name}
+                                                                                </span>
+                                                                                <span class="editAttachmentSub">
+                                                                                    New attachment
+                                                                                </span>
+                                                                            </div>
+
+                                                                            <!-- Remove -->
+                                                                            <button class="editAttachmentRemove"
+                                                                                data-index="{!idx}"
+                                                                                onclick="{!c.removeEditSelectedFile}"
+                                                                                title="Remove attachment" type="button">
+                                                                                ×
+                                                                            </button>
+                                                                        </div>
+                                                                    </aura:iteration>
+                                                                </div>
+                                                            </aura:if>
+
+                                                            <div
+                                                                class="{!v.isEditDraggingFile ? 'editDropZone editDropZoneActive' : 'editDropZone'}">
+                                                                <input type="file" aura:id="editFileInput"
+                                                                    multiple="true"
+                                                                    class="editFileInputHidden slds-hide"
+                                                                    accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip"
+                                                                    onchange="{!c.handleEditFileSelect}" />
+                                                                <span class="editDropIcon">📎</span>
+                                                                <span class="editDropText">Drag &amp; drop files
+                                                                    here</span>
+                                                                <span class="editDropOr">or</span>
+                                                                <span class="editBrowseFile"
+                                                                    onclick="{!c.openEditFilePicker}">Browse</span>
+                                                            </div>
+
+                                                            <textarea class="editTextarea slds-textarea"
+                                                                value="{!v.editText}" oninput="{!c.editTextChanged}"
+                                                                onkeydown="{!c.editKeydown}"
+                                                                placeholder="Edit your message..."></textarea>
+
+                                                            <div
+                                                                class="editActions slds-grid slds-grid_align-end slds-grid_vertical-align-center">
+                                                                <span class="editEmojiBtn"
+                                                                    onclick="{!c.openEditEmojiPicker}"
+                                                                    title="Add emoji">😊</span>
+                                                                <span class="editCancelBtn"
+                                                                    onclick="{!c.cancelEditClick}">Cancel</span>
+                                                                <span class="editSaveBtn"
+                                                                    onclick="{!c.saveEditClick}">Save</span>
+                                                            </div>
+                                                            <!-- ================= SAVING LOADER (add as the LAST child of editBubble) ================= -->
+                                                            <aura:if isTrue="{!v.isSavingEdit}">
+                                                                <div class="editSavingOverlay slds-is-absolute slds-grid slds-grid_vertical slds-grid_align-center slds-grid_vertical-align-center"
+                                                                    role="status" aria-live="polite">
+                                                                    <div class="editSavingSpinner"></div>
+                                                                    <span
+                                                                        class="editSavingText">{!v.savingEditLabel}</span>
+                                                                </div>
+                                                            </aura:if>
+                                                        </div>
+
+                                                        <aura:set attribute="else">
+                                                            <!-- ================= HOVER PILL ================= -->
+                                                            <div class="msgMenuWrap slds-is-absolute">
+                                                                <div
+                                                                    class="msgPill slds-grid slds-grid_vertical-align-center">
+                                                                    <aura:iteration items="{!v.quickEmojis}" var="q">
+                                                                        <span class="msgPillBtn msgQuickEmoji"
+                                                                            data-id="{!msg.Id}" data-emoji="{!q.e}"
+                                                                            title="{!q.n}"
+                                                                            onclick="{!c.quickReact}">{!q.e}</span>
+                                                                    </aura:iteration>
+                                                                    <span class="msgPillBtn msgPillPlus"
+                                                                        data-id="{!msg.Id}"
+                                                                        onclick="{!c.openReactionPicker}"
+                                                                        title="More reactions">＋</span>
+                                                                    <span class="msgPillSep"></span>
+                                                                    <aura:if
+                                                                        isTrue="{!msg.Sender__c == v.loggedInUserId}">
+                                                                        <span class="msgPillBtn" data-id="{!msg.Id}"
+                                                                            onclick="{!c.startEditMessage}"
+                                                                            title="Edit">
+                                                                            <span
+                                                                                class="msgMenuIcon msgMenuIconEdit"></span>
+                                                                        </span>
+                                                                    </aura:if>
+                                                                    <span class="msgPillBtn msgPillDots"
+                                                                        data-id="{!msg.Id}" onclick="{!c.toggleMsgMenu}"
+                                                                        title="More">•••</span>
+                                                                </div>
+                                                            </div>
+
+                                                            <aura:if isTrue="{!msg.Is_Pinned__c}"><span
+                                                                    class="pinBadge">📌</span></aura:if>
+
+                                                            <aura:if isTrue="{!v.openMenuMessageId == msg.Id}">
+                                                                <div class="msgMenuPopup slds-is-absolute"
+                                                                    onclick="{!c.closeMsgMenu}">
+                                                                    <aura:if
+                                                                        isTrue="{!and(msg.Sender__c == v.loggedInUserId, not(v.selectedUser.isLeft))}">
+                                                                        <div class="msgMenuItem slds-grid slds-grid_vertical-align-center"
+                                                                            data-id="{!msg.Id}"
+                                                                            onclick="{!c.openMessageInfo}">
+                                                                            <span
+                                                                                class="msgMenuIcon msgMenuIconInfo"></span>
+                                                                            <span>Info</span>
+                                                                        </div>
+                                                                    </aura:if>
+                                                                    <div class="msgMenuItem slds-grid slds-grid_vertical-align-center"
+                                                                        data-id="{!msg.Id}" onclick="{!c.startReply}">
+                                                                        <span
+                                                                            class="msgMenuIcon msgMenuIconReply"></span>
+                                                                        <span>Reply</span>
+                                                                    </div>
+                                                                    <div class="msgMenuItem slds-grid slds-grid_vertical-align-center"
+                                                                        data-id="{!msg.Id}"
+                                                                        onclick="{!c.togglePinMessage}">
+                                                                        <span
+                                                                            class="{!msg.Is_Pinned__c ? 'msgMenuIcon msgMenuIconUnpin' : 'msgMenuIcon msgMenuIconPin'}"></span>
+                                                                        <span>{!msg.Is_Pinned__c ? 'Unpin' :
+                                                                            'Pin'}</span>
+                                                                    </div>
+                                                                    <div class="msgMenuItem slds-grid slds-grid_vertical-align-center"
+                                                                        data-id="{!msg.Id}" onclick="{!c.copyMessage}">
+                                                                        <span
+                                                                            class="msgMenuIcon msgMenuIconCopy"></span>
+                                                                        <span>Copy</span>
+                                                                    </div>
+                                                                    <div class="msgMenuItem slds-grid slds-grid_vertical-align-center"
+                                                                        data-id="{!msg.Id}" onclick="{!c.openForward}">
+                                                                        <span
+                                                                            class="msgMenuIcon msgMenuIconForward"></span>
+                                                                        <span>Forward</span>
+                                                                    </div>
+                                                                    <div class="msgMenuItem msgMenuItemDanger slds-grid slds-grid_vertical-align-center"
+                                                                        data-id="{!msg.Id}" onclick="{!c.deleteMsg}">
+                                                                        <span
+                                                                            class="msgMenuIcon msgMenuIconDelete"></span>
+                                                                        <span>Delete</span>
+                                                                    </div>
+                                                                </div>
+                                                            </aura:if>
+
+                                                            <!-- ================= CONTENT ================= -->
+                                                            <aura:if isTrue="{!not(empty(msg.replyInfo))}">
+                                                                <div class="replyQuote"
+                                                                    data-replyid="{!msg.replyInfo.id}"
+                                                                    onclick="{!c.jumpToReplied}">
+                                                                    <div class="replyQuoteMain">
+                                                                        <div class="replyQuoteHead">
+                                                                            <span
+                                                                                class="replyQuoteName">{!msg.replyInfo.name}</span>
+                                                                            <span
+                                                                                class="replyQuoteTime">{!msg.replyInfo.timeLabel}</span>
+                                                                        </div>
+                                                                        <span
+                                                                            class="replyQuoteText">{!msg.replyInfo.text}</span>
+                                                                    </div>
+                                                                </div>
+                                                            </aura:if>
+
+                                                            <div class="messageContent">
+
+                                                                <!-- ATTACHMENTS (Teams style grid) -->
+                                                                <aura:if isTrue="{!not(empty(msg.attachments))}">
+                                                                    <div
+                                                                        class="{!'attGrid ' + (msg.attachments.length > 1 ? 'attGrid_multi' : 'attGrid_single')}">
+                                                                        <aura:iteration items="{!msg.attachments}"
+                                                                            var="a">
+
+                                                                            <aura:if isTrue="{!a.isImage}">
+                                                                                <!-- IMAGE: plain tile -->
+                                                                                <div class="attTile attTileImage"
+                                                                                    onclick="{!c.handleAttachmentClick}"
+                                                                                    data-id="{!msg.Id}"
+                                                                                    data-docid="{!a.docId}"
+                                                                                    data-all="{!msg.allDocIds}"
+                                                                                    data-filename="{!a.name}"
+                                                                                    data-type="Image"
+                                                                                    data-src="{!a.url}">
+                                                                                    <img src="{!a.url}"
+                                                                                        class="{!msg.isUploading ? 'attImg uploadingImage' : 'attImg'}" />
+                                                                                    <aura:if
+                                                                                        isTrue="{!msg.isUploading}">
+                                                                                        <div
+                                                                                            class="uploadSpinnerOverlay slds-is-absolute slds-grid slds-grid_align-center slds-grid_vertical-align-center">
+                                                                                            <div class="uploadSpinner">
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </aura:if>
+                                                                                    <aura:if
+                                                                                        isTrue="{!msg.uploadFailed}">
+                                                                                        <div
+                                                                                            class="uploadFailedOverlay slds-is-absolute">
+                                                                                            ⚠️ Failed to send</div>
+                                                                                    </aura:if>
+                                                                                </div>
+
+                                                                                <aura:set attribute="else">
+                                                                                    <!-- VIDEO / FILE: card with header + preview -->
+                                                                                    <div class="attTile attTileCard"
+                                                                                        onclick="{!c.handleAttachmentClick}"
+                                                                                        data-id="{!msg.Id}"
+                                                                                        data-docid="{!a.docId}"
+                                                                                        data-all="{!msg.allDocIds}"
+                                                                                        data-filename="{!a.name}"
+                                                                                        data-type="{!a.isVideo ? 'Video' : 'File'}">
+                                                                                        <div class="attCardHead">
+                                                                                            <aura:if
+                                                                                                isTrue="{!a.isVideo}">
+                                                                                                <span
+                                                                                                    class="attHeadIcon attHeadIconVideo">▶</span>
+                                                                                                <aura:set
+                                                                                                    attribute="else">
+                                                                                                    <lightning:icon
+                                                                                                        iconName="{!a.icon}"
+                                                                                                        size="x-small"
+                                                                                                        alternativeText="File"
+                                                                                                        class="attHeadIcon" />
+                                                                                                </aura:set>
+                                                                                            </aura:if>
+                                                                                            <span class="attCardName"
+                                                                                                title="{!a.name}">{!a.name}</span>
+                                                                                            <aura:if
+                                                                                                isTrue="{!not(empty(a.docId))}">
+                                                                                                <a class="attCardAction"
+                                                                                                    href="{!a.url}"
+                                                                                                    target="_blank"
+                                                                                                    download="{!a.name}"
+                                                                                                    onclick="{!c.stopPopupClick}"
+                                                                                                    title="Download">⬇</a>
+                                                                                            </aura:if>
+                                                                                        </div>
+                                                                                        <div class="attCardBody">
+                                                                                            <aura:if
+                                                                                                isTrue="{!a.isVideo}">
+                                                                                                <video class="attVideo"
+                                                                                                    src="{!a.url + '#t=0.1'}"
+                                                                                                    preload="metadata"
+                                                                                                    muted="true"></video>
+                                                                                                <span
+                                                                                                    class="attPlay">▶</span>
+                                                                                                <aura:set
+                                                                                                    attribute="else">
+                                                                                                    <lightning:icon
+                                                                                                        iconName="{!a.icon}"
+                                                                                                        size="large"
+                                                                                                        alternativeText="File"
+                                                                                                        class="attBodyIcon" />
+                                                                                                    <span
+                                                                                                        class="attBodyMeta">{!a.typeLabel
+                                                                                                        + ' · ' +
+                                                                                                        a.sizeDisplay}</span>
+                                                                                                </aura:set>
+                                                                                            </aura:if>
+                                                                                        </div>
+                                                                                        <aura:if
+                                                                                            isTrue="{!msg.isUploading}">
+                                                                                            <div
+                                                                                                class="uploadSpinnerOverlay slds-is-absolute slds-grid slds-grid_align-center slds-grid_vertical-align-center">
+                                                                                                <div
+                                                                                                    class="uploadSpinner">
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </aura:if>
+                                                                                        <aura:if
+                                                                                            isTrue="{!msg.uploadFailed}">
+                                                                                            <div
+                                                                                                class="uploadFailedOverlay slds-is-absolute">
+                                                                                                ⚠️ Failed to send</div>
+                                                                                        </aura:if>
+                                                                                    </div>
+                                                                                </aura:set>
+                                                                            </aura:if>
+
+                                                                        </aura:iteration>
+                                                                    </div>
+                                                                </aura:if>
+
+                                                                <!-- FOOTER (caption + time) when attachments exist, INLINE (text + time) for Text -->
+                                                                <aura:if isTrue="{!not(empty(msg.attachments))}">
+                                                                    <div class="bubbleFooter">
+                                                                        <aura:if isTrue="{!not(empty(msg.Message__c))}">
+                                                                            <span
+                                                                                class="{!msg.expanded ? 'imageCaption' : 'imageCaption messageClamp'}">
+                                                                                <aura:if isTrue="{!msg.hasMention}">
+                                                                                    <aura:iteration
+                                                                                        items="{!msg.messageParts}"
+                                                                                        var="p"><span
+                                                                                            class="{!p.mention ? 'mentionTag' : ''}">{!p.text}</span>
+                                                                                    </aura:iteration>
+                                                                                    <aura:set attribute="else">
+                                                                                        {!msg.Message__c}</aura:set>
+                                                                                </aura:if>
+                                                                            </span>
+                                                                        </aura:if>
+                                                                        <c:ChatMessageMeta
+                                                                            time="{!msg.Sent_Time__c ? msg.Sent_Time__c : msg.CreatedDate}"
+                                                                            isEdited="{!msg.Is_Edited__c}"
+                                                                            showTicks="{!msg.Sender__c == v.loggedInUserId}"
+                                                                            tickState="{!msg.tickState}"
+                                                                            isRead="{!msg.Is_Read__c}"
+                                                                            isOnline="{!v.selectedUser.Online_Status__c}"
+                                                                            failed="{!msg.uploadFailed}" />
+                                                                    </div>
+
+                                                                    <aura:if isTrue="{!not(msg.expanded)}">
+                                                                        <div class="readMore" data-id="{!msg.Id}"
+                                                                            onclick="{!c.expandMessage}">Read more</div>
+                                                                    </aura:if>
+
+                                                                    <aura:set attribute="else">
+                                                                        <div class="textMessageContent">
+                                                                            <span
+                                                                                class="{!msg.expanded ? 'messageText' : 'messageText messageClamp'}">
+                                                                                <aura:if isTrue="{!msg.hasMention}">
+                                                                                    <aura:iteration
+                                                                                        items="{!msg.messageParts}"
+                                                                                        var="p"><span
+                                                                                            class="{!p.mention ? 'mentionTag' : ''}">{!p.text}</span>
+                                                                                    </aura:iteration>
+                                                                                    <aura:set attribute="else">
+                                                                                        {!msg.Message__c}</aura:set>
+                                                                                </aura:if>
+                                                                            </span>
+                                                                            <c:ChatMessageMeta
+                                                                                time="{!msg.Sent_Time__c ? msg.Sent_Time__c : msg.CreatedDate}"
+                                                                                isEdited="{!msg.Is_Edited__c}"
+                                                                                showTicks="{!msg.Sender__c == v.loggedInUserId}"
+                                                                                tickState="{!msg.tickState}"
+                                                                                isRead="{!msg.Is_Read__c}"
+                                                                                isOnline="{!v.selectedUser.Online_Status__c}" />
+                                                                        </div>
+                                                                        <aura:if isTrue="{!not(msg.expanded)}">
+                                                                            <div class="readMore" data-id="{!msg.Id}"
+                                                                                onclick="{!c.expandMessage}">Read more
+                                                                            </div>
+                                                                        </aura:if>
+                                                                    </aura:set>
+                                                                </aura:if>
+                                                            </div>
+
+                                                        </aura:set>
+                                                    </aura:if>
+                                                </div>
+                                            </aura:set>
+                                        </aura:if>
+                                    </aura:set>
+                                </aura:if>
+
+                                <!-- ================= REACTIONS ================= -->
+                                <aura:if isTrue="{!and(not(msg.Is_Deleted__c), not(empty(msg.reactionList)))}">
+                                    <div
+                                        class="{!msg.Sender__c == v.loggedInUserId ? 'reactionBar reactionBarSent' : 'reactionBar reactionBarReceived'}">
+                                        <aura:iteration items="{!msg.reactionList}" var="r">
+                                            <span class="{!r.mine ? 'reactionChip reactionChipMine' : 'reactionChip'}"
+                                                data-id="{!msg.Id}" data-emoji="{!r.emoji}" title="{!r.names}"
+                                                onclick="{!c.toggleReactionChip}">
+                                                <span class="reactionEmoji">{!r.emoji}</span>
+                                                <aura:if isTrue="{!r.count > 1}">
+                                                    <span class="reactionCount">{!r.count}</span>
+                                                </aura:if>
+                                            </span>
+                                        </aura:iteration>
+                                    </div>
+                                </aura:if>
+                            </div>
+                        </div>
+                    </aura:iteration>
+                </div>
+
+                <!-- reaction picker (opened from the 😊 in the message pill) -->
+                <c:EmojiPicker isOpen="{!v.showReactionPicker}" theme="{!v.chatTheme}" emojiData="{!v.emojiData}"
+                    categoryTabs="{!v.categoryTabs}" recentEmojis="{!v.recentEmojis}" source="reaction"
+                    showButton="false" popupMode="true" anchorRect="{!v.reactionAnchor}" />
+
+                <!-- emoji picker for EDIT message -->
+                <c:EmojiPicker isOpen="{!v.showEditEmojiPicker}" theme="{!v.chatTheme}" emojiData="{!v.emojiData}"
+                    categoryTabs="{!v.categoryTabs}" recentEmojis="{!v.recentEmojis}" source="edit" showButton="false"
+                    popupMode="true" anchorRect="{!v.editEmojiAnchor}" />
+
+                <div class="scrollDownAnchor">
+                    <aura:if isTrue="{!v.showScrollDown}">
+                        <div class="scrollDownBtn slds-grid slds-grid_align-center slds-grid_vertical-align-center"
+                            onclick="{!c.scrollToBottom}" title="Go to latest message">
+                            <lightning:icon iconName="utility:chevrondown" size="x-small"
+                                alternativeText="Scroll to latest" />
+                        </div>
+                    </aura:if>
+                </div>
+
+
+                <!-- Teams-style typing indicator above the message composer -->
+                <aura:if isTrue="{!not(empty(v.typingText))}">
+                    <div class="chatTypingRow slds-is-absolute slds-grid slds-grid_vertical-align-center" role="status"
+                        aria-live="polite">
+                        <div
+                            class="chatTypingAvatar slds-grid slds-grid_align-center slds-grid_vertical-align-center slds-shrink-none">
+                            {!v.selectedUserInitials}</div>
+                        <div class="chatTypingBubble slds-grid slds-grid_align-center slds-grid_vertical-align-center">
+                            <span class="chatTypingDot"></span>
+                            <span class="chatTypingDot"></span>
+                            <span class="chatTypingDot"></span>
+                        </div>
+                    </div>
+                </aura:if>
+                <aura:if isTrue="{!not(empty(v.replyTo))}">
+                    <div class="replyBar">
+                        <div class="replyBarText">
+                            <span class="replyBarName">Replying to {!v.replyTo.name}</span>
+                            <span class="replyBarPreview">{!v.replyTo.text}</span>
+                        </div>
+                        <span class="replyBarClose" onclick="{!c.cancelReply}" title="Cancel reply">✕</span>
+                    </div>
+                </aura:if>
+
+                <!-- ================= ATTACHMENT TRAY (Teams style) ================= -->
+                <aura:if isTrue="{!and(not(empty(v.selectedFiles)), not(v.selectedUser.isLeft))}">
+                    <div class="attachTray">
+                        <aura:iteration items="{!v.selectedFiles}" var="f" indexVar="idx">
+                            <div class="trayCard" title="{!f.name}" data-index="{!idx}" onclick="{!c.openTrayPreview}">
+                                <aura:if isTrue="{!f.isImage}">
+                                    <span class="trayThumb"><img src="{!f.dataUrl}" class="trayThumbImg" /></span>
+                                    <aura:set attribute="else">
+                                        <aura:if isTrue="{!f.isVideo}">
+                                            <span class="trayThumb trayThumbVideo">▶</span>
+                                            <aura:set attribute="else">
+                                                <span class="trayThumb">
+                                                    <lightning:icon iconName="{!f.icon}" size="medium"
+                                                        alternativeText="File" />
+                                                </span>
+                                            </aura:set>
+                                        </aura:if>
+                                    </aura:set>
+                                </aura:if>
+                                <div class="trayInfo">
+                                    <span class="trayName">{!f.name}</span>
+                                    <span class="traySub">{!f.typeLabel + ' · ' + f.sizeLabel}</span>
+                                </div>
+                                <span class="trayRemove" data-index="{!idx}" onclick="{!c.removeTrayFile}"
+                                    title="Remove">✕</span>
+                            </div>
+                        </aura:iteration>
+                    </div>
+                </aura:if>
+
+                <aura:if isTrue="{!not(v.selectedUser.isLeft)}">
+
+                    <div class="chatFooter slds-is-relative slds-grid slds-grid_vertical-align-center">
+
+                        <c:EmojiPicker isOpen="{!v.showEmojiPicker}" theme="{!v.chatTheme}" emojiData="{!v.emojiData}"
+                            categoryTabs="{!v.categoryTabs}" recentEmojis="{!v.recentEmojis}" source="composer" />
+
+                        <div class="fileInputWrapper slds-is-relative slds-grid slds-grid_vertical-align-center">
+                            <input type="file" aura:id="fileInput" class="fileInputHidden slds-hide" multiple="true"
+                                onchange="{!c.handleFileSelect}" />
+
+                            <span class="fileBtn" onclick="{!c.toggleAttachMenu}">📎</span>
+
+                            <aura:if isTrue="{!v.showAttachMenu}">
+                                <div class="attachMenu slds-is-absolute" onclick="{!c.stopAttachMenuClick}">
+
+                                    <div class="attachOption slds-grid slds-grid_vertical-align-center"
+                                        onclick="{!c.pickPhotoVideo}">
+                                        <span class="attachIcon photoIcon">🖼️</span>
+                                        <span>Photos &amp; Videos</span>
+                                    </div>
+
+                                    <div class="attachOption slds-grid slds-grid_vertical-align-center"
+                                        onclick="{!c.pickDocument}">
+                                        <span class="attachIcon docIcon">📄</span>
+                                        <span>Document</span>
+                                    </div>
+                                </div>
+                            </aura:if>
+                        </div>
+
+                        <div class="messageInputWrap">
+
+                            <aura:if isTrue="{!v.showMentionList}">
+                                <div class="mentionPopup slds-is-absolute">
+                                    <aura:iteration items="{!v.mentionOptions}" var="m" indexVar="idx">
+                                        <div class="{!idx == v.mentionIndex ? 'mentionItem mentionItemActive' : 'mentionItem'}"
+                                            data-key="{!m.key}" onmousedown="{!c.pickMention}">
+                                            <span class="mentionName">{!m.name}</span>
+                                        </div>
+                                    </aura:iteration>
+                                </div>
+                            </aura:if>
+
+                            <div class="mentionMirror" aria-hidden="true">
+                                <span class="mentionMirrorText"></span>
+                            </div>
+
+                            <input type="text" aura:id="messageInput" class="messageInputBox slds-input"
+                                value="{!v.message}" placeholder="Type message..." oninput="{!c.messageInputChanged}"
+                                onkeydown="{!c.typing}" onpaste="{!c.handlePaste}" onblur="{!c.closeMention}"
+                                onkeyup="{!c.syncMirror}" onclick="{!c.syncMirror}" />
+                        </div>
+
+                        <lightning:button variant="brand" label="Send" onclick="{!c.sendMsg}" class="sendBtn" />
+
+                    </div>
+
+                    <aura:set attribute="else">
+                        <div class="leftGroupNotice">
+                            <span>🚫</span>
+                            <span>You left this group. You can view previous messages, but can't send new
+                                messages.</span>
+                        </div>
+                    </aura:set>
+                </aura:if>
+
+                <aura:if isTrue="{!v.showForwardModal}">
+                    <div class="forwardOverlay slds-is-absolute slds-grid slds-grid_align-center slds-grid_vertical-align-center"
+                        onclick="{!c.closeForward}">
+                        <div class="{!v.chatTheme == 'dark' ? 'forwardModal forwardModalDark slds-grid slds-grid_vertical' : 'forwardModal slds-grid slds-grid_vertical'}"
+                            onclick="{!c.stopForwardClick}">
+                            <div class="forwardHeader slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
+                                <span>Forward message</span>
+                                <span class="forwardClose" onclick="{!c.closeForward}">×</span>
+                            </div>
+                            <div class="forwardPreview">{!v.forwardPreview}</div>
+                            <div class="forwardSearchBox">
+                                <c:ChatSearch aura:id="forwardSearch" variant="field" items="{!v.forwardAllUsers}"
+                                    searchFields="Full_Name__c" idField="Id" placeholder="Search user..." minChars="1"
+                                    debounceMs="100" autoFocus="true" showCount="false" showNavigation="false"
+                                    showClose="false" theme="{!v.chatTheme}" />
+                            </div>
+                            <div class="forwardList">
+                                <aura:iteration items="{!v.forwardUsers}" var="u">
+                                    <div class="forwardUser" data-uid="{!u.Id}" onclick="{!c.forwardToUser}">
+                                        {!u.Full_Name__c}
+                                    </div>
+                                </aura:iteration>
+                                <aura:if isTrue="{!empty(v.forwardUsers)}">
+                                    <div class="forwardEmpty slds-text-align_center">No users found</div>
+                                </aura:if>
+                            </div>
+                        </div>
+                    </div>
+                </aura:if>
+
+                <!-- ================= TRAY FILE PREVIEW ================= -->
+                <aura:if isTrue="{!v.trayPreviewIndex >= 0}">
+                    <div class="trayViewer" onclick="{!c.closeTrayPreview}">
+                        <div class="trayViewerTop" onclick="{!c.stopPopupClick}">
+                            <span class="trayViewerClose" onclick="{!c.closeTrayPreview}" title="Close">✕</span>
+                            <aura:if isTrue="{!v.selectedFiles.length > 1}">
+                                <span class="trayViewerCount">{!v.trayPreviewIndex + 1} /
+                                    {!v.selectedFiles.length}</span>
+                            </aura:if>
+                        </div>
+
+                        <div class="trayViewerStage">
+                            <aura:if isTrue="{!v.selectedFiles.length > 1}">
+                                <span class="trayViewerNav" data-dir="-1" onclick="{!c.trayPreviewNav}">‹</span>
+                            </aura:if>
+
+                            <aura:iteration items="{!v.selectedFiles}" var="f" indexVar="idx">
+                                <aura:if isTrue="{!idx == v.trayPreviewIndex}">
+                                    <div class="trayViewerContent" onclick="{!c.stopPopupClick}">
+                                        <aura:if isTrue="{!f.isImage}">
+                                            <img src="{!f.dataUrl}" class="trayViewerImg" />
+                                            <aura:set attribute="else">
+                                                <aura:if isTrue="{!f.isVideo}">
+                                                    <video src="{!f.previewUrl}" class="trayViewerVideo"
+                                                        controls="true"></video>
+                                                    <aura:set attribute="else">
+                                                        <div class="trayViewerDoc">
+                                                            <lightning:icon iconName="{!f.icon}" size="large"
+                                                                alternativeText="File" />
+                                                            <span class="trayViewerDocSub">{!f.typeLabel + ' · ' +
+                                                                f.sizeLabel}</span>
+                                                        </div>
+                                                    </aura:set>
+                                                </aura:if>
+                                            </aura:set>
+                                        </aura:if>
+                                        <span class="trayViewerName">{!f.name}</span>
+                                    </div>
+                                </aura:if>
+                            </aura:iteration>
+
+                            <aura:if isTrue="{!v.selectedFiles.length > 1}">
+                                <span class="trayViewerNav" data-dir="1" onclick="{!c.trayPreviewNav}">›</span>
+                            </aura:if>
+                        </div>
+                    </div>
+                </aura:if>
+
+                <!-- Drag overlay -->
+                <aura:if isTrue="{!v.isDraggingFile}">
+                    <div
+                        class="dragOverlay slds-is-absolute slds-grid slds-grid_align-center slds-grid_vertical-align-center">
+                        <div class="dragOverlayBox">
+                            📎 Drop files here to send
+                        </div>
+                    </div>
+                </aura:if>
+            </div>
+
+            <!-- Message info side panel (chat area shrinks) -->
+            <aura:if isTrue="{!v.showMessageInfo}">
+                <c:ChatMessageInfo aura:id="msgInfo" messageId="{!v.infoMessageId}" userId="{!v.loggedInUserId}"
+                    theme="{!v.chatTheme}" visible="{!v.showMessageInfo}" />
+            </aura:if>
+
+            <aura:set attribute="else">
+                <div
+                    class="emptyScreen slds-grid slds-grid_vertical slds-grid_align-center slds-grid_vertical-align-center">
+                    <h2>Select a user to start chatting</h2>
+                </div>
+            </aura:set>
+        </aura:if>
+            <c:ChatProfile aura:id="profile" theme="{!v.chatTheme}" />
+    </div>
+</aura:component>

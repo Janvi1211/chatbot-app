@@ -1,0 +1,30 @@
+<aura:component access="global">
+
+    <aura:attribute name="theme" type="String" default="light" />
+    <aura:attribute name="position" type="String" default="bottom-right"
+        description="bottom-right | bottom-left | top-right | top-left" />
+    <aura:attribute name="maxVisible" type="Integer" default="4" />
+    <aura:attribute name="duration" type="Integer" default="6000" />
+    <aura:attribute name="soundEnabled" type="Boolean" default="true" />
+    <aura:attribute name="browserNotifications" type="Boolean" default="true" />
+    <aura:attribute name="toasts" type="Aura.Component[]" />
+
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+    <aura:handler name="destroy" value="{!this}" action="{!c.onDestroy}" />
+ 
+    <aura:method name="show" action="{!c.show}">
+        <aura:attribute name="config" type="Object" />
+    </aura:method>
+
+    <aura:method name="dismissByKey" action="{!c.dismissByKey}">
+        <aura:attribute name="key" type="String" />
+    </aura:method>
+
+    <aura:method name="clearAll" action="{!c.clearAll}" />
+
+    <div class="notificationHost">
+        <div class="{!'cn-host cn-' + v.position}">
+            {!v.toasts}
+        </div>
+    </div> 
+</aura:component>

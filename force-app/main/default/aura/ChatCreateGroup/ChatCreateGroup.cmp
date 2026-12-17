@@ -1,0 +1,58 @@
+<aura:component controller="ChatGroupController" access="global">
+    <aura:attribute name="users" type="Object[]" />
+    <aura:attribute name="loggedInUserId" type="String" />
+    <aura:attribute name="theme" type="String" default="light" />
+
+    <aura:attribute name="groupName" type="String" default="" />
+    <aura:attribute name="candidates" type="Object[]" />
+    <aura:attribute name="visible" type="Object[]" />
+    <aura:attribute name="selectedCount" type="Integer" default="0" />
+    <aura:attribute name="isSaving" type="Boolean" default="false" />
+    <aura:attribute name="error" type="String" default="" />
+
+    <aura:registerEvent name="groupEvt" type="c:ChatGroupEvt" />
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+
+    <div class="{!v.theme == 'dark' ? 'cgRoot cgDark' : 'cgRoot'}" onclick="{!c.close}">
+        <div class="cgBox" role="dialog" aria-modal="true" onclick="{!c.stop}">
+
+            <div class="cgHeader">
+                <h2 class="cgTitle">New group</h2>
+                <button type="button" class="cgClose" title="Close" onclick="{!c.close}">✕</button>
+            </div>
+
+            <div class="cgBody">
+                <label class="cgLabel">Group name</label>
+                <input type="text" class="cgInput" maxlength="80" placeholder="Enter group name"
+                    value="{!v.groupName}" oninput="{!c.nameInput}" />
+
+                <label class="cgLabel cgLabelGap">Add members</label>
+                <input type="text" class="cgInput" placeholder="Search users..." oninput="{!c.search}" />
+
+                <div class="cgCount">{!v.selectedCount} selected</div>
+
+                <ul class="cgList">
+                    <aura:iteration items="{!v.visible}" var="u">
+                        <li class="{!u.selected ? 'cgRow cgRowOn' : 'cgRow'}" data-id="{!u.Id}" onclick="{!c.toggle}">
+                            <span class="cgAvatar">{!u.Initials}</span>
+                            <span class="cgName">{!u.Full_Name__c}</span>
+                            <span class="{!u.selected ? 'cgCheck cgCheckOn' : 'cgCheck'}">✓</span>
+                        </li>
+                    </aura:iteration>
+                    <aura:if isTrue="{!empty(v.visible)}">
+                        <li class="cgEmpty">No users found</li>
+                    </aura:if>
+                </ul>
+            </div>
+
+            <div class="cgFooter">
+                <aura:if isTrue="{!v.error != ''}">
+                    <span class="cgError">{!v.error}</span>
+                </aura:if>
+                <button type="button" class="cgBtn" onclick="{!c.close}">Cancel</button>
+                <button type="button" class="cgBtn cgBtnPrimary" onclick="{!c.create}"
+                    disabled="{!or(v.isSaving, v.selectedCount == 0)}">Create group</button>
+            </div>
+        </div>
+    </div>
+</aura:component>

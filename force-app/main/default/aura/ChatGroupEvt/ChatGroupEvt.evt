@@ -1,0 +1,4 @@
+<aura:event type="COMPONENT" description="Fired by group modals to ChatUserList">
+    <aura:attribute name="action" type="String" />
+    <aura:attribute name="groupId" type="String" />
+</aura:event>

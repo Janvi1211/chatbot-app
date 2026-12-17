@@ -1,0 +1,314 @@
+.THIS {
+    --ink: #12172B;
+    --panel: #1B2140;
+    --panel-2: #232A4E;
+    --paper: #F6F1E4;
+    --paper-line: #E4DBC5;
+    --brass: #C9A24B;
+    --brass-dim: #8f7838;
+    --teal: #4FA6A0;
+    --text-light: #EDE7D9;
+    --text-dim: #9AA0BE;
+    --error: #D96B57;
+
+    display: block;
+    font-family: -apple-system, "Salesforce Sans", Arial, sans-serif;
+    background:
+        radial-gradient(1200px 800px at 15% -10%, #202850 0%, transparent 60%),
+        radial-gradient(1000px 700px at 110% 10%, #1a2044 0%, transparent 55%),
+        var(--ink);
+    color: var(--text-light);
+    padding: 30px 24px 46px;
+    border-radius: 8px;
+}
+
+.THIS * { box-sizing: border-box; }
+
+.THIS .sudoku-wrap { max-width: 960px; margin: 0 auto; }
+
+/* ---------- Header ---------- */
+.THIS .masthead {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(201,162,75,0.35);
+    padding-bottom: 14px;
+    margin-bottom: 26px;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+.THIS .eyebrow {
+    font-family: "Courier New", monospace;
+    font-size: 11px;
+    letter-spacing: .18em;
+    color: var(--brass);
+    text-transform: uppercase;
+    margin: 0 0 6px;
+}
+.THIS .masthead-left h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 700;
+    font-size: clamp(26px, 4vw, 36px);
+    margin: 0;
+}
+.THIS .masthead-left h1 .no {
+    color: var(--brass);
+    font-style: italic;
+    font-weight: 500;
+}
+.THIS .masthead-right {
+    display: flex;
+    gap: 22px;
+    font-family: "Courier New", monospace;
+}
+.THIS .stat { text-align: right; }
+.THIS .stat .label {
+    font-size: 10px;
+    letter-spacing: .14em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+}
+.THIS .stat .value { font-size: 20px; color: var(--paper); }
+.THIS .stat .value.err { color: var(--error); }
+
+/* ---------- Layout ---------- */
+.THIS .stage {
+    display: flex;
+    gap: 32px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+}
+
+/* ---------- Board ---------- */
+.THIS .board-frame {
+    position: relative;
+    background: var(--panel);
+    border-radius: 10px;
+    padding: 22px;
+    box-shadow: 0 30px 60px -20px rgba(0,0,0,0.55), inset 0 0 0 1px rgba(255,255,255,0.03);
+    flex: 0 0 auto;
+}
+.THIS .pin {
+    position: absolute;
+    top: -11px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 34px;
+    height: 22px;
+    background: linear-gradient(180deg, var(--brass), var(--brass-dim));
+    border-radius: 3px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+}
+
+.THIS .board {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    grid-template-rows: repeat(9, 1fr);
+    width: min(78vw, 486px);
+    height: min(78vw, 486px);
+    background: var(--paper);
+    border: 2px solid #0e1224;
+    border-radius: 4px;
+    overflow: hidden;
+    background-image:
+        repeating-linear-gradient(0deg, transparent 0, transparent calc(100%/9 - 1px), var(--paper-line) calc(100%/9 - 1px), var(--paper-line) calc(100%/9)),
+        repeating-linear-gradient(90deg, transparent 0, transparent calc(100%/9 - 1px), var(--paper-line) calc(100%/9 - 1px), var(--paper-line) calc(100%/9));
+}
+
+.THIS .cell {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "Courier New", monospace;
+    font-size: clamp(16px, 2.6vw, 22px);
+    color: #2B2F4A;
+    cursor: pointer;
+    user-select: none;
+    background: transparent;
+    transition: background .12s ease;
+}
+.THIS .cell.given { color: #12172B; font-weight: 700; }
+.THIS .cell.user { color: #3E6E86; font-weight: 500; }
+.THIS .cell.error { color: var(--error); font-weight: 700; }
+
+.THIS .cell.selected { background: rgba(201,162,75,0.35); }
+.THIS .cell.peer { background: rgba(201,162,75,0.12); }
+.THIS .cell.same-value { background: rgba(79,166,160,0.28); }
+
+.THIS .cell.thick-right { border-right: 2px solid #0e1224; }
+.THIS .cell.thick-bottom { border-bottom: 2px solid #0e1224; }
+
+.THIS .notes {
+    position: absolute;
+    inset: 2px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    pointer-events: none;
+}
+.THIS .notes span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    font-family: "Courier New", monospace;
+    color: #8a8360;
+}
+
+/* ---------- Side panel ---------- */
+.THIS .panel {
+    flex: 1 1 260px;
+    min-width: 260px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+.THIS .card {
+    background: var(--panel);
+    border-radius: 10px;
+    padding: 16px 16px 18px;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.03);
+}
+.THIS .card h2 {
+    font-family: "Courier New", monospace;
+    font-size: 11px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin: 0 0 12px;
+}
+
+.THIS .diff-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+}
+.THIS .diff-btn {
+    font-family: "Courier New", monospace;
+    font-size: 11px;
+    padding: 9px 4px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.08);
+    background: var(--panel-2);
+    color: var(--text-light);
+    cursor: pointer;
+}
+.THIS .diff-btn.active {
+    background: var(--brass);
+    color: #1b1408;
+    border-color: var(--brass);
+    font-weight: 700;
+}
+
+.THIS .numpad {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+}
+.THIS .num-btn {
+    position: relative;
+    aspect-ratio: 1;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.08);
+    background: var(--panel-2);
+    color: var(--paper);
+    font-family: "Courier New", monospace;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.THIS .num-btn.erase { font-size: 11px; letter-spacing: .05em; color: var(--text-dim); }
+.THIS .count-badge {
+    position: absolute;
+    bottom: 3px;
+    right: 5px;
+    font-size: 8px;
+    color: var(--text-dim);
+}
+
+.THIS .tool-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+.THIS .tool-btn {
+    padding: 10px 6px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.08);
+    background: var(--panel-2);
+    color: var(--text-light);
+    font-size: 12px;
+    cursor: pointer;
+}
+.THIS .tool-btn.active { background: var(--teal); color: #0d211f; border-color: var(--teal); font-weight: 700; }
+
+.THIS .new-game-btn {
+    width: 100%;
+    padding: 13px;
+    border-radius: 6px;
+    border: none;
+    background: linear-gradient(180deg, var(--brass), var(--brass-dim));
+    color: #1b1408;
+    font-family: "Courier New", monospace;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 8px 16px -6px rgba(201,162,75,0.5);
+}
+
+.THIS .note-text {
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--text-dim);
+    margin: 0;
+}
+
+/* ---------- Win overlay ---------- */
+.THIS .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(9,12,26,0.82);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 9000;
+}
+.THIS .overlay.show { display: flex; }
+.THIS .win-card {
+    background: var(--paper);
+    color: #1b1408;
+    padding: 36px 42px;
+    border-radius: 8px;
+    text-align: center;
+    max-width: 320px;
+    box-shadow: 0 30px 70px rgba(0,0,0,0.5);
+}
+.THIS .win-card .eyebrow { color: var(--brass-dim); }
+.THIS .win-card h3 {
+    font-family: Georgia, serif;
+    font-size: 28px;
+    margin: 8px 0 14px;
+}
+.THIS .win-card p { font-family: "Courier New", monospace; font-size: 13px; margin: 4px 0; }
+.THIS .win-card button {
+    margin-top: 16px;
+    padding: 11px 22px;
+    border: none;
+    border-radius: 6px;
+    background: #1b1408;
+    color: var(--paper);
+    font-family: "Courier New", monospace;
+    font-size: 12px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+@media (max-width: 640px) {
+    .THIS .board-frame { padding: 14px; }
+}

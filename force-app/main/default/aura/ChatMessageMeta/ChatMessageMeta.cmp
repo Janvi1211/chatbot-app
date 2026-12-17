@@ -1,0 +1,40 @@
+<aura:component access="global">
+    <aura:attribute name="time" type="Object" />
+    <aura:attribute name="isEdited" type="Boolean" default="false" />
+    <aura:attribute name="showTicks" type="Boolean" default="false" />
+    <aura:attribute name="isRead" type="Boolean" default="false" />
+    <aura:attribute name="isOnline" type="Boolean" default="false" />
+    <aura:attribute name="failed" type="Boolean" default="false" />
+    <aura:attribute name="tickState" type="String" default="" />
+
+    <span class="bubbleMeta">
+        <aura:if isTrue="{!v.isEdited}">
+            <span class="editedTag">Edited</span>
+        </aura:if>
+
+        <span class="messageTime">
+            <lightning:formattedDateTime value="{!v.time}" hour="2-digit" minute="2-digit" hour12="true" />
+        </span>
+
+        <aura:if isTrue="{!v.showTicks}">
+            <span class="tick">
+                <!-- sent: single tick -->
+                <aura:if isTrue="{!or(v.failed, or(v.tickState == 'sent', and(empty(v.tickState), and(not(v.isRead), not(v.isOnline)))))}">
+                    <lightning:icon iconName="utility:check" class="sentIcon" size="xx-small" />
+                </aura:if>
+
+                <!-- delivered: double tick -->
+                <aura:if isTrue="{!and(not(v.failed), or(v.tickState == 'delivered', and(empty(v.tickState), and(not(v.isRead), v.isOnline))))}">
+                    <lightning:icon iconName="utility:check" class="deliveredIcon" size="xx-small" />
+                    <lightning:icon iconName="utility:check" class="deliveredIcon" size="xx-small" />
+                </aura:if>
+
+                <!-- read: double blue tick -->
+                <aura:if isTrue="{!and(not(v.failed), or(v.tickState == 'read', and(empty(v.tickState), v.isRead)))}">
+                    <lightning:icon iconName="utility:check" class="readIcon" size="xx-small" />
+                    <lightning:icon iconName="utility:check" class="readIcon" size="xx-small" />
+                </aura:if>
+            </span>
+        </aura:if>
+    </span>
+</aura:component>

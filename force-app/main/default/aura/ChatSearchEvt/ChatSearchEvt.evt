@@ -1,0 +1,9 @@
+<aura:event type="COMPONENT" description="Fired by ChatSearch (SEARCH / REFRESH / NAVIGATE / CLOSE)">
+    <aura:attribute name="action" type="String" />
+    <aura:attribute name="query" type="String" />
+    <aura:attribute name="caseSensitive" type="Boolean" default="false" />
+    <aura:attribute name="matchIds" type="String[]" />
+    <aura:attribute name="activeId" type="String" />
+    <aura:attribute name="activeIndex" type="Integer" />
+    <aura:attribute name="total" type="Integer" />
+</aura:event>

@@ -1,0 +1,138 @@
+/* ---------- docked side panel (slides in, chat area shrinks) ---------- */
+.THIS.miPanel {
+    flex: 0 0 360px;
+    width: 360px;
+    height: 100%;
+    overflow: hidden;
+    box-sizing: border-box;
+    background: #ffffff;
+    color: #181818;
+    border-left: 1px solid #e5eaf0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    animation: miSlideIn 0.25s ease-out;
+}
+
+/* fixed-width inner box, so the content does not re-wrap while the panel grows */
+.THIS .miInner {
+    width: 360px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.THIS .miHeader {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 66px;
+    padding: 0 16px;
+    box-sizing: border-box;
+    border-bottom: 1px solid #e5eaf0;
+}
+
+.THIS .miTitle { margin: 0; font-size: 16px; font-weight: 700; color: inherit; }
+
+.THIS .miClose {
+    width: 30px; height: 30px;
+    border: none; border-radius: 50%;
+    background: transparent;
+    color: #6b7280;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+.THIS .miClose:hover { background: #f0f4f8; color: #ea001e; }
+
+.THIS .miBody { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 16px; }
+
+.THIS .miState { padding: 18px 8px; font-size: 13px; color: #8a949f; text-align: center; }
+.THIS .miStateError { color: #e53935; }
+
+/* message preview (looks like a sent bubble) */
+.THIS .miPreviewWrap { display: flex; justify-content: flex-end; margin-bottom: 18px; }
+.THIS .miPreview {
+    max-width: 92%;
+    padding: 8px 12px;
+    border-radius: 10px 4px 10px 10px;
+    background: linear-gradient(135deg, #0176d3, #0b5cab);
+    color: #ffffff;
+    box-shadow: 0 3px 10px rgba(1, 118, 211, 0.16);
+}
+.THIS .miPreviewText {
+    overflow-y: auto;
+    font-size: 14px;
+    line-height: 19px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.THIS .miPreviewTime { margin-top: 4px; font-size: 10px; text-align: right; opacity: 0.8; }
+
+/* sections */
+.THIS .miSection { margin-bottom: 16px; }
+.THIS .miSectionHead { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.THIS .miSectionTitle { font-size: 13px; font-weight: 700; }
+.THIS .miSectionCount { margin-left: auto; font-size: 12px; color: #6b7280; }
+
+.THIS .miDot { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 9px; }
+.THIS .miDotRead { background: #0176d3; }
+.THIS .miDotDelivered { background: #9ca3af; }
+.THIS .miDotSent { background: #d1d5db; }
+
+.THIS .miList { list-style: none; margin: 0; padding: 0; }
+.THIS .miRow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 4px;
+    border-bottom: 1px solid #eef1f5;
+}
+.THIS .miRow:last-child { border-bottom: none; }
+
+.THIS .miAvatar {
+    flex: 0 0 32px;
+    width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #0176d3, #0b5cab);
+    color: #ffffff;
+    font-size: 11px; font-weight: 700;
+}
+.THIS .miName {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 14px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    text-transform: capitalize;
+}
+.THIS .miTime { flex: 0 0 auto; font-size: 11px; color: #6b7280; }
+
+@keyframes miSlideIn {
+    from { flex-basis: 0; width: 0; opacity: 0.4; }
+    to   { flex-basis: 360px; width: 360px; opacity: 1; }
+}
+
+/* smaller screens: narrower panel */
+@media (max-width: 1100px) {
+    .THIS.miPanel { flex-basis: 300px; width: 300px; }
+    .THIS .miInner { width: 300px; }
+    @keyframes miSlideIn {
+        from { flex-basis: 0; width: 0; opacity: 0.4; }
+        to   { flex-basis: 300px; width: 300px; opacity: 1; }
+    }
+}
+
+/* ===== dark theme ===== */
+.THIS.miDark { background: #111c2c; color: #f1f5f9; border-left-color: #334155; }
+.THIS.miDark .miHeader { border-bottom-color: #334155; }
+.THIS.miDark .miClose { color: #aab4c3; }
+.THIS.miDark .miClose:hover { background: #263c55; color: #ff6b6b; }
+.THIS.miDark .miState { color: #aab4c3; }
+.THIS.miDark .miStateError { color: #ff6b6b; }
+.THIS.miDark .miSectionCount, .THIS.miDark .miTime { color: #aab4c3; }
+.THIS.miDark .miRow { border-bottom-color: #233650; }
+.THIS.miDark .miDotRead { background: #1b96ff; }
+.THIS.miDark .miDotDelivered { background: #94a3b8; }
+.THIS.miDark .miDotSent { background: #64748b; }
+.THIS.miDark .miBody::-webkit-scrollbar { width: 6px; }
+.THIS.miDark .miBody::-webkit-scrollbar-thumb { background: #475569; border-radius: 10px; }

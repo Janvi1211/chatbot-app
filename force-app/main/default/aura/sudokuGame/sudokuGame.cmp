@@ -1,0 +1,117 @@
+<aura:component implements="flexipage:availableForAllPageTypes,force:appHostable" access="global" >
+
+    <!-- ===== UI-bound state ===== -->
+    <aura:attribute name="board" type="List" description="81 cell objects, index = r*9+c" />
+    <aura:attribute name="numpad" type="List" description="10 entries: {num, remaining, badge}" />
+    <aura:attribute name="selectedIndex" type="Integer" default="-1" />
+    <aura:attribute name="notesMode" type="Boolean" default="false" />
+    <aura:attribute name="difficulty" type="String" default="medium" />
+    <aura:attribute name="errorCount" type="Integer" default="0" />
+    <aura:attribute name="timerDisplay" type="String" default="00:00" />
+    <aura:attribute name="caseNumber" type="String" default="No. 0001" />
+    <aura:attribute name="showOverlay" type="Boolean" default="false" />
+    <aura:attribute name="winTime" type="String" default="" />
+    <aura:attribute name="winErrors" type="String" default="" />
+
+    <!-- ===== internal state (not directly used in markup) ===== -->
+    <aura:attribute name="solutionGrid" type="List" description="flat array of 81 solved values" />
+    <aura:attribute name="historyStack" type="List" default="[]" />
+    <aura:attribute name="timerId" type="Integer" />
+    <aura:attribute name="elapsedSeconds" type="Integer" default="0" />
+
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+
+    <div class="sudoku-wrap">
+
+        <div class="masthead">
+            <div class="masthead-left">
+                <p class="eyebrow">Puzzle Ledger</p>
+                <h1>Case <span class="no">{!v.caseNumber}</span></h1>
+            </div>
+            <div class="masthead-right">
+                <div class="stat">
+                    <div class="label">Time Elapsed</div>
+                    <div class="value">{!v.timerDisplay}</div>
+                </div>
+                <div class="stat">
+                    <div class="label">Errors</div>
+                    <div class="value err">{!v.errorCount}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="stage">
+
+            <div class="board-frame">
+                <div class="pin"></div>
+                <div class="board">
+                    <aura:iteration items="{!v.board}" var="cell" indexVar="idx">
+                        <div class="{! 'cell ' + cell.classes }" data-index="{!idx}" onclick="{!c.handleCellClick}">
+                            <aura:if isTrue="{!cell.value > 0}">
+                                {!cell.value}
+                            </aura:if>
+                            <aura:if isTrue="{!cell.value == 0 &amp;&amp; cell.hasNotes}">
+                                <div class="notes">
+                                    <aura:iteration items="{!cell.notesDisplay}" var="n">
+                                        <span>{!n}</span>
+                                    </aura:iteration>
+                                </div>
+                            </aura:if>
+                        </div>
+                    </aura:iteration>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="card">
+                    <h2>Difficulty</h2>
+                    <div class="diff-row">
+                        <button class="{!'diff-btn ' + (v.difficulty == 'easy' ? 'active' : '')}" data-diff="easy" onclick="{!c.handleDifficultyClick}">Easy</button>
+                        <button class="{!'diff-btn ' + (v.difficulty == 'medium' ? 'active' : '')}" data-diff="medium" onclick="{!c.handleDifficultyClick}">Medium</button>
+                        <button class="{!'diff-btn ' + (v.difficulty == 'hard' ? 'active' : '')}" data-diff="hard" onclick="{!c.handleDifficultyClick}">Hard</button>
+                        <button class="{!'diff-btn ' + (v.difficulty == 'expert' ? 'active' : '')}" data-diff="expert" onclick="{!c.handleDifficultyClick}">Expert</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>Entry</h2>
+                    <div class="numpad">
+                        <aura:iteration items="{!v.numpad}" var="n">
+                            <button class="num-btn" data-num="{!n.num}" onclick="{!c.handleNumberClick}">
+                                {!n.num}
+                                <span class="count-badge">{!n.badge}</span>
+                            </button>
+                        </aura:iteration>
+                        <button class="num-btn erase" onclick="{!c.handleEraseClick}">ERS</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>Tools</h2>
+                    <div class="tool-row">
+                        <button class="{!'tool-btn ' + (v.notesMode ? 'active' : '')}" onclick="{!c.handleToggleNotes}">Notes</button>
+                        <button class="tool-btn" onclick="{!c.handleUndo}">Undo</button>
+                        <button class="tool-btn" onclick="{!c.handleHint}">Hint</button>
+                    </div>
+                </div>
+
+                <button class="new-game-btn" onclick="{!c.handleNewGame}">Open New Case</button>
+
+                <p class="note-text">Click a cell, then a number to fill it. Toggle Notes to jot pencil marks. Wrong entries turn red.</p>
+            </div>
+        </div>
+    </div>
+
+    <aura:if isTrue="{!v.showOverlay}">
+        <div class="overlay show">
+            <div class="win-card">
+                <p class="eyebrow">Case Closed</p>
+                <h3>Solved.</h3>
+                <p>{!v.winTime}</p>
+                <p>{!v.winErrors}</p>
+                <button onclick="{!c.handleNewGame}">Open Next Case</button>
+            </div>
+        </div>
+    </aura:if>
+
+</aura:component>

@@ -1,0 +1,61 @@
+.THIS .cn-host {
+    position: fixed;
+    z-index: 1000000;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 340px;
+    max-width: calc(100vw - 24px);
+    pointer-events: none; /* only the toasts themselves are clickable */
+}
+
+.THIS .cn-bottom-right {
+    right: 20px;
+    bottom: 20px;
+}
+
+.THIS .cn-bottom-left {
+    left: 20px;
+    bottom: 20px;
+}
+
+.THIS .cn-top-right {
+    right: 20px;
+    top: 20px;
+}
+
+.THIS .cn-top-left {
+    left: 20px;
+    top: 20px;
+}
+
+
+.THIS.notificationHost,
+.THIS .notificationHost {
+    position: fixed !important;
+    right: 16px !important;
+    bottom: 16px !important;
+    left: auto !important;
+    top: auto !important;
+
+    width: 360px;
+    max-width: calc(100vw - 32px);
+
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 10px;
+
+    z-index: 99999 !important;
+
+    pointer-events: none;
+    box-sizing: border-box;
+}
+
+@media (max-width: 480px) {
+    .THIS.notificationHost,
+    .THIS .notificationHost {
+        right: 12px !important;
+        bottom: 12px !important;
+        width: calc(100vw - 24px);
+    }
+}

@@ -1,0 +1,193 @@
+.THIS .memoryGameContainer {
+    font-family: 'Salesforce Sans', Arial, sans-serif;
+    max-width: 640px;
+    margin: 20px auto;
+    text-align: center;
+}
+
+/* ---------- Start Screen ---------- */
+.THIS .startScreen {
+    background: linear-gradient(135deg,#667eea,#764ba2);
+    border-radius: 16px;
+    padding: 50px 30px;
+    color: #fff;
+    box-shadow: 0 8px 24px rgba(0,0,0,.2);
+}
+
+.THIS .gameTitle {
+    font-size: 32px;
+    margin-bottom: 6px;
+}
+
+.THIS .gameSubtitle {
+    opacity: .9;
+    margin-bottom: 24px;
+}
+
+.THIS .modeSelection {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.THIS .modeBtn {
+    padding: 12px 20px;
+    border-radius: 10px;
+    border: 2px solid #fff;
+    background: transparent;
+    color: #fff;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all .2s ease;
+}
+
+.THIS .modeBtn.active,
+.THIS .modeBtn:hover {
+    background: #fff;
+    color: #764ba2;
+    font-weight: 700;
+}
+
+.THIS .startBtn {
+    padding: 12px 36px;
+    border-radius: 30px;
+    border: none;
+    background: #ffcc33;
+    color: #333;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform .15s ease;
+}
+
+.THIS .startBtn:hover {
+    transform: scale(1.05);
+}
+
+/* ---------- Status Bar ---------- */
+.THIS .statusBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #f4f6f9;
+    border-radius: 10px;
+    padding: 12px 18px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.THIS .statusItem {
+    font-size: 15px;
+    color: #444;
+    padding: 4px 10px;
+    border-radius: 8px;
+}
+
+.THIS .statusItem.currentTurn {
+    background: #ffe58f;
+    font-weight: 700;
+}
+
+.THIS .resetBtn {
+    border: none;
+    background: #5c6bc0;
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.THIS .resetBtn:hover {
+    background: #3f4bab;
+}
+
+/* ---------- Card Grid ---------- */
+.THIS .cardGrid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    justify-content: center;
+}
+
+.THIS .cardOuter {
+    perspective: 800px;
+    aspect-ratio: 1 / 1;
+    cursor: pointer;
+}
+
+.THIS .cardOuter.matchedCard {
+    cursor: default;
+}
+
+.THIS .cardInner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform .45s;
+}
+
+.THIS .cardInner.flipped {
+    transform: rotateY(180deg);
+}
+
+.THIS .cardFace {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    box-shadow: 0 3px 8px rgba(0,0,0,.15);
+}
+
+.THIS .cardBack {
+    background: linear-gradient(135deg,#42a5f5,#478ed1);
+    color: #fff;
+}
+
+.THIS .cardFront {
+    background: #fff;
+    transform: rotateY(180deg);
+}
+
+.THIS .matchedCard .cardFront {
+    background: #d4f7dc;
+}
+
+/* ---------- Modal ---------- */
+.THIS .modalOverlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+}
+
+.THIS .modalBox {
+    background: #fff;
+    border-radius: 14px;
+    padding: 34px 40px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,.3);
+    max-width: 340px;
+}
+
+.THIS .resultText {
+    font-size: 16px;
+    margin: 12px 0 22px;
+    color: #333;
+}
+
+@media (max-width: 480px) {
+    .THIS .cardFace {
+        font-size: 22px;
+    }
+}

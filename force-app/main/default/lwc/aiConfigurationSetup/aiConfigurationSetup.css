@@ -1,0 +1,16 @@
+.ai-container { max-width: 60vw; width: 95vw; }
+/* API key input ni andar jamni baju eye button */
+.key-field {
+    position: relative;
+}
+
+.key-input {
+    --slds-c-input-spacing-inline-end: 2.5rem; /* text button ni niche na jay */
+}
+
+.key-toggle {
+    position: absolute;
+    right: 10px;
+    top: 28px;
+    z-index: 1;
+}

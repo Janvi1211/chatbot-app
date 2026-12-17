@@ -1,0 +1,228 @@
+<template>
+    <lightning-card title="Apex Test Class Manager" icon-name="standard:apex">
+        <lightning-button-icon
+            slot="actions"
+            icon-name="utility:settings"
+            variant="border-filled"
+            alternative-text="AI Settings"
+            title="AI Settings (change AI platform)"
+            onclick={handleAiSettings}>
+        </lightning-button-icon>
+        <template lwc:if={isLoading}>
+            <lightning-spinner
+                alternative-text="Loading Apex classes"
+                size="medium">
+            </lightning-spinner>
+        </template>
+        <div class="manager-container">
+            <!-- Summary -->
+            <div class="summary-grid">
+                <div class="summary-card">
+                    <span>Total Classes</span>
+                    <strong>{totalClasses}</strong>
+                </div>
+                <div class="summary-card">
+                    <span>Test Classes Found</span>
+                    <strong>{testClassesFound}</strong>
+                </div>
+                <div class="summary-card">
+                    <span>Average Coverage</span>
+                    <strong>{averageCoverage}%</strong>
+                </div>
+            </div>
+
+            <!-- Search and Filters -->
+            <div class="toolbar">
+                <lightning-input type="search" label="Search Apex Class" variant="label-hidden" placeholder="Search class name..." value={searchKey} onchange={handleSearch}></lightning-input>
+                <lightning-combobox label="Filter Classes" variant="label-hidden" value={filterValue} options={filterOptions} onchange={handleFilter}></lightning-combobox>
+            </div>
+
+            <!-- Actions -->
+            <div class="action-toolbar">
+               <button class="btn btn-secondary" type="button" onclick={handleSelectAll} disabled={isLoading}>Select All</button>
+                <button class="btn btn-secondary" type="button" onclick={handleDeselectAll} disabled={isLoading}>Deselect All</button>
+                <!-- <button class="btn btn-primary" type="button" onclick={handleGenerate} disabled={disableActions}>Generate / Update</button> -->
+                <button class="btn btn-success" type="button" onclick={handleRun} disabled={disableActions}>
+                    <lightning-icon class="run-icon" icon-name="utility:play" alternative-text="play" title="play" size="x-small"></lightning-icon>
+                    Run Selected
+                </button>
+                <lightning-button-icon icon-name="utility:refresh" alternative-text="Refresh" title="Refresh classes" onclick={handleRefresh}></lightning-button-icon> 
+            </div>
+
+            <div class="selection-info">
+                Selected classes: <strong>{selectedCount}</strong>
+            </div>
+
+            <!-- Apex Class List -->
+            <div class="table-container">
+                <table class="class-table">
+                    <thead>
+                        <tr>
+                            <th width="2%">
+                                <input type="checkbox" class="row-checkbox" checked={allVisibleSelected} onchange={handleVisibleSelection} aria-label="Select all visible classes" />
+                            </th>
+                            <th width="20%">Apex Class</th>
+                            <th width="20%" scope="col">Covered By</th>
+                            <th width="5%">Test Class</th>
+                            <th width="25%">Coverage</th>
+                            <th width="8%">Execution</th>
+                            <th width="15%">Error / Details</th>
+                            <th width="5%">Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <template for:each={filteredClasses} for:item="item">
+                            <tr key={item.id}>
+                                <td>
+                                    <input type="checkbox" class="row-checkbox" data-id={item.id} checked={item.selected} onchange={handleRowSelection} />
+                                </td>
+
+                                <td>
+                                    <div class="class-name">
+                                        {item.name}
+                                    </div>
+                                    <div class="sub-text">
+                                        API {item.apiVersion}
+                                        <template if:true={item.isTrigger}>
+                                            &nbsp;<lightning-badge label={item.triggerLabel} class="slds-theme_warning"></lightning-badge>
+                                        </template>
+                                    </div>
+                                </td>
+                                <td data-label="Covered By">
+                                    <div class="coveredBy" title={item.coveredBy}>
+                                        {item.coveredBy}
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <lightning-badge label={item.testClassLabel}></lightning-badge>
+                                </td>
+
+                                <td>
+                                    <div class="coverage-cell">
+                                        <span>{item.coverage}%</span>
+
+                                        <div class="progress-track">
+                                            <div
+                                                class={item.coverageClass}
+                                                style={item.coverageStyle}>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td data-label="Execution">
+                                    <div class={item.statusClass}>
+                                        {item.executionStatus}
+                                    </div>
+                                </td>
+
+                                <td data-label="Error / Details">
+                                    <template if:true={item.hasError}>
+                                        <div class="error-cell">
+                                            <template for:each={item.errorPreview} for:item="err">
+                                                <div key={err.key} class="error-line">{err.text}</div>
+                                            </template>
+
+                                            <template if:true={item.hasMoreErrors}>
+                                                <div class="error-more">+{item.moreErrorCount} more (hover)</div>
+                                            </template>
+
+                                            <template if:true={item.hasPopup}>
+                                                <div class="error-popup">
+                                                    <template for:each={item.errorFull} for:item="full">
+                                                        <div key={full.key} class="error-popup-line">{full.text}</div>
+                                                    </template>
+                                                </div>
+                                            </template>
+                                        </div>
+                                    </template>
+                                </td>
+
+                                <td class="action-cell">
+                                    <template lwc:if={item.isRowBusy}>
+                                        <div class="row-loader">
+                                            <lightning-spinner alternative-text={item.rowBusyText} size="small" variant="brand"></lightning-spinner>
+                                            <span class="row-loader-text">{item.rowBusyText}</span>
+                                        </div>
+                                    </template>
+                                    <div class="action-btn">
+                                        <button class="btn btn-row" type="button" title={item.previewTitle} data-id={item.id} onclick={handlePreview} disabled={item.previewDisabled}>
+                                            <lightning-icon class="preview-icon" icon-name="utility:preview" alternative-text="preview" title="preview" size="xx-small"></lightning-icon>
+                                            Preview
+                                        </button>
+                                        <button class="btn btn-row" type="button" data-id={item.id} onclick={handleRunOne} disabled={item.runDisabled}>
+                                            <lightning-icon class="preview-icon" icon-name="utility:play" alternative-text="play" title="play" size="xx-small"></lightning-icon>
+                                            Run
+                                        </button>
+                                        <template if:true={item.showAiButton}>
+                                            <button class="btn btn-row" type="button" data-id={item.id} onclick={handleConformationAiGenerate} disabled={item.aiDisabled}>
+                                                <lightning-icon class="preview-icon" icon-name="utility:sparkles" alternative-text="sparkles" title="sparkles" size="xx-small"></lightning-icon>
+                                                AI Generate
+                                            </button>
+                                        </template>
+                                    </div>
+                                </td>
+                            </tr>
+                        </template>
+
+                        <template lwc:if={isEmpty}>
+                            <tr>
+                                <td colspan="7" class="empty-state">
+                                    No Apex classes found.
+                                </td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="footer-note">
+                Coverage and execution status refresh after test execution. Classes without a test class show as Missing.
+            </div>
+
+            <template if:true={isPreviewOpen}>
+                <c-apex-test-class-preview
+                    class-name={previewClassName}
+                    covered-by={previewCoveredBy}
+                    onclose={handleCancel}>
+                </c-apex-test-class-preview>
+            </template>
+
+            <template if:true={isAiSetupOpen}>
+                <c-ai-configuration-setup
+                    reason={aiSetupReason}
+                    remote-site-missing={aiSetupRemoteSite}
+                    initial-provider={aiSetupProvider}
+                    key-hint={aiSetupKeyHint}
+                    initial-model={aiSetupModel}
+                    mode={aiSetupMode}
+                    has-key={aiSetupHasKey}
+                    onsaved={handleAiSetupSaved}
+                    oncancel={handleCancel}>
+                </c-ai-configuration-setup>
+            </template>
+
+            <template if:true={isAIConfimation}>
+                <section class="slds-modal slds-fade-in-open slds-modal_small" role="dialog" aria-modal="true">
+                    <div class="slds-modal__container">
+                        <header class="slds-modal__header">
+                            <h2 class="slds-text-heading_medium">Improve Test Coverage with AI</h2>
+                        </header>
+
+                        <div class="slds-grid slds-modal__content slds-p-around_large slds-grid_vertical-align-center slds-grid_align-center">
+                            Are you sure you want to use AI to improve test class code coverage?
+                        </div>
+
+                        <footer class="slds-modal__footer">
+                            <lightning-button class="slds-m-left_x-small" variant="Neutral" label="Close" onclick={handleCancel}></lightning-button>
+                            <lightning-button class="slds-m-left_x-small" variant="brand" label="Generate" data-id={currentAIclass} onclick={handleAiGenerateOne}></lightning-button>
+                        </footer>
+                    </div>
+                </section>
+                <div class="slds-backdrop slds-backdrop_open"></div>
+            </template>
+        </div>
+    </lightning-card>
+</template>

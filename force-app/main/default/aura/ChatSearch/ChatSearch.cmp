@@ -1,0 +1,83 @@
+<aura:component access="global">
+
+    <!-- INPUT (configurable) -->
+    <aura:attribute name="items" type="Object[]" default="[]" />
+    <aura:attribute name="searchFields" type="String[]" default="Message__c" />
+    <aura:attribute name="idField" type="String" default="Id" />
+    <aura:attribute name="excludeField" type="String" default="" />
+    <aura:attribute name="placeholder" type="String" default="Search" />
+    <aura:attribute name="minChars" type="Integer" default="1" />
+    <aura:attribute name="debounceMs" type="Integer" default="250" />
+    <aura:attribute name="caseSensitive" type="Boolean" default="false" />
+    <aura:attribute name="startFrom" type="String" default="last" />
+    <aura:attribute name="autoFocus" type="Boolean" default="true" />
+    <aura:attribute name="theme" type="String" default="light" />
+
+    <!-- LOOK + BEHAVIOUR -->
+    <aura:attribute name="variant" type="String" default="bar" description="bar | field" />
+    <aura:attribute name="searchOnEnter" type="Boolean" default="false" />
+    <aura:attribute name="showCount" type="Boolean" default="true" />
+    <aura:attribute name="showNavigation" type="Boolean" default="true" />
+    <aura:attribute name="showClose" type="Boolean" default="true" />
+
+    <!-- STATE (readable by parent) -->
+    <aura:attribute name="query" type="String" default="" />
+    <aura:attribute name="matchIds" type="String[]" default="[]" />
+    <aura:attribute name="activeIndex" type="Integer" default="-1" />
+    <aura:attribute name="hasSearched" type="Boolean" default="false" />
+
+    <aura:registerEvent name="searchEvent" type="c:ChatSearchEvt" />
+
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+    <aura:handler name="change" value="{!v.items}" action="{!c.onItemsChange}" />
+
+    <aura:method name="focusInput" action="{!c.focusInputMethod}" />
+    <aura:method name="reset" action="{!c.resetMethod}" />
+
+    <div class="chatSearchWrapper">
+        <div class="{!join(' ',
+                'chatSearchBar',
+                v.variant == 'field' ? 'chatSearchBarField' : '',
+                v.theme == 'dark' ? 'darkTheme' : ''
+            )}">
+
+            <div class="chatSearchField">
+                <lightning:icon iconName="utility:search" size="x-small" class="chatSearchIcon" />
+                <input type="text" aura:id="searchInput" class="chatSearchInput"
+                    value="{!v.query}" placeholder="{!v.placeholder}"
+                    oninput="{!c.onInput}" onkeydown="{!c.onKeydown}" />
+                <aura:if isTrue="{!not(empty(v.query))}">
+                    <button type="button" class="chatSearchClear" title="Clear" onclick="{!c.onClear}">×</button>
+                </aura:if>
+            </div>
+
+            <aura:if isTrue="{!and(v.showCount, v.hasSearched)}">
+                <span class="chatSearchCount">
+                    <aura:if isTrue="{!empty(v.matchIds)}">
+                        No results
+                        <aura:set attribute="else">
+                            {!v.activeIndex + 1} of {!v.matchIds.length}
+                        </aura:set>
+                    </aura:if>
+                </span>
+            </aura:if>
+
+            <aura:if isTrue="{!or(v.showNavigation, v.showClose)}">
+                <div class="chatSearchNav">
+                    <aura:if isTrue="{!v.showNavigation}">
+                        <lightning:buttonIcon iconName="utility:chevronup" variant="bare"
+                            alternativeText="Previous (older)" title="Previous (Enter)"
+                            disabled="{!empty(v.matchIds)}" onclick="{!c.onPrev}" />
+                        <lightning:buttonIcon iconName="utility:chevrondown" variant="bare"
+                            alternativeText="Next (newer)" title="Next (Shift+Enter)"
+                            disabled="{!empty(v.matchIds)}" onclick="{!c.onNext}" />
+                    </aura:if>
+                    <aura:if isTrue="{!v.showClose}">
+                        <lightning:buttonIcon iconName="utility:close" variant="bare"
+                            alternativeText="Close search" title="Close (Esc)" onclick="{!c.onClose}" />
+                    </aura:if>
+                </div>
+            </aura:if>
+        </div>
+    </div>
+</aura:component>

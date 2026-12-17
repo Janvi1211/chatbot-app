@@ -1,0 +1,204 @@
+<aura:component controller="ChatBotController"
+    implements="force:appHostable,flexipage:availableForAllPageTypes,flexipage:availableForRecordHome" access="global">
+
+    <aura:attribute name="email" type="String" />
+    <aura:attribute name="password" type="String" />
+    <aura:attribute name="message" type="String" />
+    <!-- 
+    <aura:attribute name="showWelcomePopup" type="Boolean" default="false" />
+    <aura:attribute name="welcomeMessage" type="String" />
+    <aura:attribute name="popupTitle" type="String" /> -->
+
+    <aura:attribute name="showUserList" type="Boolean" default="false" />
+
+    <aura:attribute name="showRegister" type="Boolean" default="false" />
+
+    <aura:attribute name="regFullName" type="String" />
+    <aura:attribute name="regUsername" type="String" />
+    <aura:attribute name="regEmail" type="String" />
+    <aura:attribute name="regPhone" type="String" />
+    <aura:attribute name="regPassword" type="String" />
+
+    <aura:attribute name="loginPasswordType" type="String" default="password" />
+    <aura:attribute name="registerPasswordType" type="String" default="password" />
+    <aura:attribute name="confirmPasswordType" type="String" default="password" />
+
+    <aura:attribute name="regConfirmPassword" type="String" />
+
+    <aura:attribute name="loginEyeIcon" type="String" default="utility:preview" />
+    <aura:attribute name="registerEyeIcon" type="String" default="utility:preview" />
+    <aura:attribute name="confirmEyeIcon" type="String" default="utility:preview" />
+
+    <aura:attribute name="themeClass" type="Boolean" />
+
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+
+
+    <aura:if isTrue="{!v.showUserList}">
+
+        <!-- CHAT SCREEN -->
+        <c:ChatUserList />
+
+        <aura:set attribute="else">
+            <!-- <div> -->
+            <!-- <div class="chatbot-wrapper"> -->
+
+            <!-- LOGIN + REGISTER SCREEN -->
+            <!-- <div class="{! 'auth-page ' + v.themeClass }"> -->
+            <div class="{!v.themeClass ? 'auth-page light-theme' : 'auth-page dark-theme'}">
+                <!-- Theme Toggle -->
+                <!-- <div class="theme-toggle-wrapper">
+                            <button type="button" class="theme-toggle-btn" title="Toggle Light / Dark Theme"
+                                aria-label="Toggle Light / Dark Theme" onclick="{!c.toggleTheme}">
+                                <aura:if isTrue="{!v.themeClass}">
+                                    <span class="theme-glyph theme-glyph-moon"></span>
+                                    <aura:set attribute="else">
+                                        <span class="theme-glyph theme-glyph-sun"></span>
+                                    </aura:set>
+                                </aura:if>
+                            </button>
+                        </div> -->
+
+                <div class="theme-bg-orb orb-one"></div>
+                <div class="theme-bg-orb orb-two"></div>
+                <div class="theme-bg-orb orb-three"></div>
+
+                <div class="cb-login-content">
+
+                    <!-- login form -->
+                    <aura:if isTrue="{!not(v.showRegister)}">
+                        <div class="slds-grid slds-grid_align-center">
+                            <div class="slds-size_1-of-2">
+                                <lightning:card title="ChatBot Login">
+
+                                    <div class="slds-p-around_large cardBody">
+                                        <lightning:input label="Username" value="{!v.email}" minlength="3"
+                                            maxlength="100" required="true" />
+                                        <!-- <lightning:input label="Password" type="password" minlength="3" maxlength="255" value="{!v.password}" required="true" /> -->
+                                        <div class="password-container">
+
+                                            <lightning:input label="Password" value="{!v.password}"
+                                                type="{!v.loginPasswordType}" minlength="3" maxlength="255"
+                                                required="true" />
+
+                                            <div class="eye-icon">
+                                                <lightning:buttonIcon iconName="{!v.loginEyeIcon}"
+                                                    alternativeText="Show Password" variant="bare"
+                                                    onclick="{!c.toggleLoginPassword}" />
+                                            </div>
+
+                                        </div>
+                                        <br />
+                                        <div class="btns1">
+                                            <lightning:button label="Login" variant="brand" onclick="{!c.login}"
+                                                class="login-btn" />
+                                            <lightning:button label="Sign up" variant="neutral" onclick="{!c.register}"
+                                                class="slds-m-left_small signup-btn" />
+                                        </div>
+                                    </div>
+                                </lightning:card>
+                            </div>
+                        </div>
+
+                        <aura:set attribute="else">
+                            <!-- Registration Form -->
+                            <div class="slds-grid slds-grid_align-center register-wrapper">
+                                <div class="slds-size_1-of-1 register-card-size">
+                                    <lightning:card title="Create Account">
+                                        <div class="slds-p-around_large">
+
+                                            <div class="slds-grid slds-wrap slds-gutters reg-grid">
+
+                                                <div class="slds-col slds-size_6-of-12">
+                                                    <lightning:input aura:id="regField" label="Full Name"
+                                                        value="{!v.regFullName}" minlength="3" maxlength="255"
+                                                        required="true" />
+                                                </div>
+                                                <div class="slds-col slds-size_6-of-12">
+                                                    <lightning:input aura:id="regField" label="Username"
+                                                        value="{!v.regUsername}" minlength="3" maxlength="100"
+                                                        required="true" />
+                                                </div>
+
+                                                <div class="slds-col slds-size_6-of-12">
+                                                    <lightning:input aura:id="regField" label="Email" type="email"
+                                                        value="{!v.regEmail}" required="true" />
+                                                </div>
+                                                <div class="slds-col slds-size_6-of-12">
+                                                    <lightning:input aura:id="regField" type="tel" label="Phone Number"
+                                                        value="{!v.regPhone}" onkeyup="{!c.validatePhone}"
+                                                        minlength="10" maxlength="10" pattern="[0-9]{10}"
+                                                        messageWhenTooShort="Phone number must be 10 digits"
+                                                        messageWhenPatternMismatch="Phone number must be 10 digits"
+                                                        required="true" />
+                                                </div>
+
+                                                <div class="slds-col slds-size_6-of-12">
+                                                    <div class="password-container">
+                                                        <lightning:input aura:id="regField" label="Create Password"
+                                                            value="{!v.regPassword}" type="{!v.registerPasswordType}"
+                                                            required="true" />
+                                                        <div class="eye-icon">
+                                                            <lightning:buttonIcon iconName="{!v.registerEyeIcon}"
+                                                                variant="bare" onclick="{!c.toggleRegisterPassword}" />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="slds-col slds-size_6-of-12">
+                                                    <div class="password-container">
+                                                        <lightning:input aura:id="regField" label="Confirm Password"
+                                                            value="{!v.regConfirmPassword}"
+                                                            type="{!v.confirmPasswordType}" required="true" />
+                                                        <div class="eye-icon">
+                                                            <lightning:buttonIcon iconName="{!v.confirmEyeIcon}"
+                                                                variant="bare" onclick="{!c.toggleConfirmPassword}" />
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                            </div>
+
+                                            <br />
+                                            <div class="btns2">
+                                                <lightning:button label="Create Account" variant="brand"
+                                                    onclick="{!c.saveUser}" class="login-btn" />
+                                                <lightning:button label="Back to Login" variant="neutral"
+                                                    onclick="{!c.backToLogin}" class="slds-m-left_small signup-btn" />
+                                            </div>
+                                        </div>
+
+                                    </lightning:card>
+                                </div>
+                            </div>
+                        </aura:set>
+                    </aura:if>
+                </div>
+            </div>
+            <!-- </div> -->
+
+            <!-- </div> -->
+        </aura:set>
+
+    </aura:if>
+    <!-- welcome popup -->
+    <!-- <aura:if isTrue="{!v.showWelcomePopup}">
+            <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open">
+                <div class="slds-modal__container">
+                    <header class="slds-modal__header">
+                        <h2 class="slds-text-heading_medium">
+                            {!v.popupTitle}
+                        </h2>
+                    </header>
+                    <div class="slds-modal__content slds-p-around_medium">
+                        <p>{!v.welcomeMessage}</p>
+                    </div>
+                    <footer class="slds-modal__footer">
+                        <lightning:button label="OK" variant="brand" onclick="{!c.closePopup}" />
+                    </footer>
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open"></div>
+        </aura:if> -->
+
+
+</aura:component>

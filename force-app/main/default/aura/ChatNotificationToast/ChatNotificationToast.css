@@ -1,0 +1,339 @@
+.THIS {
+    display: block;
+    width: 360px;
+    max-width: calc(100vw - 32px);
+    pointer-events: auto;
+}
+
+.THIS .cn-item {
+    width: 100%;
+}
+
+.THIS .cn-toast {
+    display: flex;
+    flex-direction: column;
+    /* new */
+    gap: 10px;
+    /* was 12px */
+    width: 100%;
+    min-height: 0;
+    /* was 100px */
+    padding: 10px 12px 14px;
+    box-sizing: border-box;
+    background: #464775;
+    /* Teams purple */
+    color: #ffffff;
+    border-left: 4px solid #0176d3;
+    overflow: hidden;
+    /* was 1px border + blue left bar */
+    border-radius: 8px;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.35);
+    cursor: pointer;
+    font-family: "Segoe UI", Arial, sans-serif;
+    animation: cnSlideIn 0.3s ease both;
+    transition: transform 0.2s ease, opacity 0.25s ease;
+}
+
+.THIS .cn-toast:hover {
+    transform: translateY(-2px);
+}
+
+.THIS .cn-toast.cn-leaving {
+    opacity: 0;
+    transform: translateX(30px);
+    pointer-events: none;
+}
+
+.THIS .cn-avatar {
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 16px;
+    font-weight: 700;
+
+    flex: 0 0 48px;
+    width: 48px;
+    min-width: 48px;
+    height: 48px;
+    min-height: 48px;
+    border-radius: 50%;
+    background: #e8e8f4;
+    color: #464775;
+}
+
+.THIS .cn-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.THIS .cn-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+.THIS .cn-title {
+    flex: 1;
+    min-width: 0;
+
+    font-size: 15px;
+    font-weight: 700;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    color: #ffffff;
+}
+
+.THIS .cn-count {
+    min-width: 18px;
+    height: 18px;
+    padding: 0 6px;
+
+    border-radius: 9px;
+    background: #ffffff;
+    color: #464775;
+
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
+}
+
+.THIS .cn-time {
+    flex-shrink: 0;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.THIS .cn-message {
+    margin-top: 2px;
+
+    font-size: 14px;
+    line-height: 19px;
+    color: rgba(255, 255, 255, 0.9);
+
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+
+.THIS .cn-close {
+    flex-shrink: 0;
+
+    width: 24px;
+    height: 24px;
+    padding: 0;
+
+    border: none;
+    border-radius: 50%;
+
+    background: transparent;
+    color: rgba(255, 255, 255, 0.85);
+
+    font-size: 13px;
+    cursor: pointer;
+
+    margin-right: -4px;
+}
+
+
+
+.THIS .cn-close:hover {
+    background: rgba(255, 255, 255, 0.15);
+    color: #ffffff;
+}
+
+/* Dark Theme */
+
+.THIS .cn-toast.cn-dark {
+    background: #172334;
+    color: #f1f5f9;
+
+    border-color: #3b506b;
+    border-left-color: #0176d3;
+}
+
+.THIS .cn-toast.cn-dark .cn-avatar {
+    background: #263f59;
+    color: #ffffff;
+}
+
+.THIS .cn-toast.cn-dark .cn-message {
+    color: #cbd5e1;
+}
+
+.THIS .cn-toast.cn-dark .cn-time,
+.THIS .cn-toast.cn-dark .cn-close {
+    color: #aab4c3;
+}
+
+.THIS .cn-toast.cn-dark .cn-close:hover {
+    background: rgba(255, 255, 255, 0.10);
+    color: #ff6b7a;
+}
+
+/* Animation */
+
+@keyframes cnSlideIn {
+    from {
+        opacity: 0;
+        transform: translateX(40px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@media (max-width: 480px) {
+    .THIS {
+        width: calc(100vw - 24px);
+        max-width: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .THIS *,
+    .THIS *::before,
+    .THIS *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+
+/* Teams Quick Reply */
+
+.THIS .cn-reply-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    width: 100%;
+    margin-top: 0;
+    /* was 12px */
+    padding: 4px 10px;
+    box-sizing: border-box;
+
+    background: rgba(0, 0, 0, 0.28);
+    border: none;
+    border-radius: 4px;
+
+    cursor: default;
+}
+
+.THIS .cn-reply-input {
+    flex: 1;
+    min-width: 0;
+
+    border: none;
+    outline: none;
+    background: transparent;
+
+    font-size: 13px;
+    color: #ffffff;
+
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.THIS .cn-reply-input::placeholder {
+    color: rgba(255, 255, 255, 0.75);
+}
+
+.THIS .cn-reply-send {
+    flex-shrink: 0;
+
+    width: 24px;
+    height: 24px;
+
+    border: none;
+    border-radius: 4px;
+
+    background: transparent;
+    color: #ffffff;
+
+    font-size: 19px;
+    cursor: pointer;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.THIS .cn-reply-send:hover {
+    background: rgba(255, 255, 255, 0.15);
+    color: #ffffff;
+}
+
+.THIS .cn-reply-send:disabled,
+.THIS .cn-reply-input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Dark Theme */
+
+.THIS .cn-toast.cn-dark .cn-reply-box {
+    background: #26364a;
+    border-color: #465a72;
+}
+
+.THIS .cn-toast.cn-dark .cn-reply-input {
+    color: #ffffff;
+}
+
+.THIS .cn-toast.cn-dark .cn-reply-input::placeholder {
+    color: #aab4c3;
+}
+
+.THIS .cn-toast.cn-dark .cn-reply-send {
+    color: #dbeafe;
+}
+
+.THIS .cn-toast.cn-dark .cn-reply-send:hover {
+    background: #344b65;
+    color: #ffffff;
+}
+
+.THIS .cn-topbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.THIS .cn-appicon {
+    font-size: 14px;
+    line-height: 1;
+}
+
+.THIS .cn-applabel {
+    flex: 1;
+    min-width: 0;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.85);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.THIS .cn-main {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.THIS .cn-send-icon {
+    --slds-c-icon-color-foreground-default: #ffffff;
+}

@@ -1,0 +1,81 @@
+<aura:component controller="ChatBotController" access="global">
+
+    <aura:attribute name="notificationId" type="String" />
+    <aura:attribute name="action" type="String" default="OPEN_CHAT" />
+    <aura:attribute name="targetId" type="String" />
+    <aura:attribute name="title" type="String" />
+    <aura:attribute name="message" type="String" />
+    <aura:attribute name="initials" type="String" />
+    <aura:attribute name="timeLabel" type="String" />
+    <aura:attribute name="count" type="Integer" default="1" />
+    <aura:attribute name="duration" type="Integer" default="6000" description="ms. 0 = sticky" />
+    <aura:attribute name="theme" type="String" default="light" />
+    <aura:attribute name="isLeaving" type="Boolean" default="false" />
+
+    <aura:attribute name="replyText" type="String" default="" />
+
+    <aura:attribute name="isGroup" type="Boolean" default="false" />
+    <aura:attribute name="groupId" type="String" default="" />
+
+    <aura:attribute name="isSendingReply" type="Boolean" default="false" />
+
+    <aura:attribute name="appLabel" type="String" default="ChatBot App" />
+
+    <aura:attribute name="timeValue" type="String" />
+
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+    <aura:handler name="destroy" value="{!this}" action="{!c.onDestroy}" />
+
+    <aura:method name="refresh" action="{!c.refresh}">
+        <aura:attribute name="title" type="String" />
+        <aura:attribute name="message" type="String" />
+        <aura:attribute name="timeLabel" type="String" />
+    </aura:method>
+
+    <aura:method name="dismiss" action="{!c.dismissMethod}" />
+
+    <div class="cn-item">
+        <div class="{!'cn-toast' + (v.theme == 'dark' ? ' cn-dark' : '') + (v.isLeaving ? ' cn-leaving' : '')}"
+            role="alert" aria-live="polite" onclick="{!c.handleClick}" onmouseenter="{!c.pause}"
+            onmouseleave="{!c.resume}">
+
+            <!-- top bar -->
+            <div class="cn-topbar">
+                <span class="cn-appicon">💬</span>
+                <span class="cn-applabel">{!v.appLabel}</span>
+                <span class="cn-time">
+                    <lightning:formattedDateTime value="{!v.timeValue}" hour="2-digit" minute="2-digit" hour12="true" />
+                </span>
+                <button type="button" class="cn-close" title="Dismiss" aria-label="Dismiss notification"
+                    onclick="{!c.handleClose}">✕</button>
+            </div>
+
+            <!-- avatar + text -->
+            <div class="cn-main">
+                <div class="cn-avatar">{!v.initials}</div>
+                <div class="cn-body">
+                    <div class="cn-head">
+                        <span class="cn-title">{!v.title}</span>
+                        <aura:if isTrue="{!v.count > 1}">
+                            <span class="cn-count">{!v.count}</span>
+                        </aura:if>
+
+                    </div>
+                    <div class="cn-message">{!v.message}</div>
+                </div>
+            </div>
+
+            <!-- quick reply -->
+            <div class="cn-reply-box" onclick="{!c.stopToastClick}">
+                <input type="text" class="cn-reply-input"
+                    placeholder="{!v.isGroup ? 'Reply to the group' : 'Send a quick reply'}" value="{!v.replyText}"
+                    oninput="{!c.handleReplyInput}" onkeydown="{!c.handleReplyKeydown}"
+                    disabled="{!v.isSendingReply}" />
+                <button type="button" class="cn-reply-send" title="Send reply" aria-label="Send reply"
+                    disabled="{!v.isSendingReply}" onclick="{!c.handleReply}">
+                    <lightning:icon iconName="utility:send" size="x-small" class="cn-send-icon" />
+                </button>
+            </div>
+        </div>
+    </div>
+</aura:component>

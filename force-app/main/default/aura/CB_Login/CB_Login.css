@@ -1,0 +1,502 @@
+.THIS.auth-page {
+    margin: -0.75rem;
+    width: calc(100% + 1.5rem);
+    height: calc(100% + 1.5rem);
+    display: flex;
+    align-items: center;     
+    justify-content: center;  
+    overflow: hidden;   
+    transition: background-color 0.4s ease;
+    position: relative;
+}
+
+.THIS.light-theme {
+    background:
+        radial-gradient(circle at 10% 20%, rgba(84, 105, 255, 0.12), transparent 30%),
+        radial-gradient(circle at 90% 80%, rgba(0, 180, 216, 0.12), transparent 30%),
+        linear-gradient(135deg, #f7f9fc 0%, #eef3ff 100%);
+}
+
+.THIS.dark-theme {
+    background:
+        radial-gradient(circle at 10% 20%, rgba(84, 105, 255, 0.20), transparent 30%),
+        radial-gradient(circle at 90% 80%, rgba(0, 180, 216, 0.15), transparent 30%),
+        linear-gradient(135deg, #0b1020 0%, #151b2f 100%);
+}
+
+.THIS .slds-card__header-title {
+    height: 2rem;
+    display: flex;
+    justify-content: center;
+}
+
+.THIS .slds-text-heading_small {
+    font-size: 1.5rem;
+}
+
+.THIS .cardBody {
+    padding: 1rem 2rem;
+}
+
+.THIS .btns1,
+.THIS .btns2 {
+    display: flex;
+    justify-content: center;
+}
+
+.THIS .btns1 .slds-button {
+    border-radius: 3px;
+    width: 6rem;
+}
+
+.THIS .btns2 .slds-button {
+    border-radius: 3px;
+}
+
+.THIS .password-container {
+    position: relative;
+}
+
+.THIS .eye-icon {
+    position: absolute;
+    right: 12px;
+    top: 27px;
+    cursor: pointer;
+    z-index: 10;
+}
+
+.THIS .eye-icon .slds-button {
+    border: none;
+    background: transparent;
+}
+
+/* BACKGROUND ANIMATED ORBS */
+.THIS .theme-bg-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(2px);
+    pointer-events: none;
+    animation: floatingOrb 8s ease-in-out infinite;
+}
+
+.THIS .orb-one {
+    width: 260px;
+    height: 260px;
+    top: -100px;
+    left: -80px;
+    background: rgba(84, 105, 255, 0.15);
+}
+
+.THIS .orb-two {
+    width: 220px;
+    height: 220px;
+    right: -70px;
+    top: 20%;
+    background: rgba(0, 180, 216, 0.12);
+    animation-delay: 2s;
+}
+
+.THIS .orb-three {
+    width: 180px;
+    height: 180px;
+    bottom: -60px;
+    left: 20%;
+    background: rgba(130, 80, 255, 0.10);
+    animation-delay: 4s;
+}
+
+@keyframes floatingOrb {
+
+    0%,
+    100% {
+        transform: translate(0, 0) scale(1);
+    }
+
+    50% {
+        transform: translate(20px, -25px) scale(1.08);
+    }
+}
+
+/* AUTH CONTAINER */
+.THIS .auth-page-container .slds-grid_align-center {
+    position: relative;
+    z-index: 5;
+    width: 100%;
+}
+
+.THIS .slds-size_1-of-2 {
+    width: 450px;
+}
+
+/* CARD */
+.THIS .cb-login-content .slds-card {
+    border: none;
+    border-radius: 24px;
+    overflow: hidden;
+    backdrop-filter: blur(20px);
+    transition:
+        background 0.5s ease,
+        box-shadow 0.5s ease,
+        transform 0.3s ease;
+
+}
+
+.THIS .slds-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 30px 80px rgba(30, 50, 90, 0.22);
+}
+
+
+/* Dark card */
+.THIS.auth-page.dark-theme .cb-login-content .slds-card {
+    background: rgba(25, 32, 55, 0.92);
+    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.45);
+}
+
+/* CARD HEADER */
+.THIS .register-card-size {
+    width: 100%;
+    max-width: 600px;
+}
+
+.THIS .reg-grid .slds-col {
+    padding-left: 8px;
+    padding-right: 8px;
+}
+
+.THIS .cb-login-content .slds-card__header {
+    padding-top: 28px;
+}
+
+.THIS .cb-login-content .slds-card__header-title {
+    height: auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #172033;
+    transition: color 0.4s ease;
+}
+
+.THIS.auth-page.dark-theme .slds-card__header-title {
+    color: #ffffff;
+}
+
+.THIS .cb-login-content .slds-text-heading_small {
+    font-size: 1.6rem;
+    font-weight: 700;
+}
+
+/* FORM BODY */
+.THIS .cardBody,
+.THIS .cb-login-content .slds-card__body {
+    padding: 0px 15px 10px;
+}
+
+/* INPUTS */
+.THIS .cb-login-content .slds-form-element__label {
+    font-weight: 600;
+    transition: color 0.4s ease;
+}
+
+.THIS.auth-page.dark-theme .cb-login-content .slds-form-element__label {
+    color: #d9def0;
+}
+
+.THIS .cb-login-content .slds-input {
+    min-height: 30px;
+    border-radius: 24px;
+    border: 1px solid #d8deea;
+    background: rgba(255, 255, 255, 0.9);
+    transition:
+        border-color 0.25s ease,
+        box-shadow 0.25s ease,
+        transform 0.2s ease,
+        background 0.4s ease;
+}
+
+.THIS .cb-login-content .slds-input:focus {
+    border-color: #5865f2;
+    box-shadow: 0 0 0 3px rgba(88, 101, 242, 0.12);
+    transform: translateY(-1px);
+}
+
+
+/* Dark inputs */
+.THIS.auth-page.dark-theme .cb-login-content .slds-input {
+    background: rgba(15, 21, 39, 0.85);
+    border-color: #3c4664;
+    color: #ffffff;
+}
+
+.THIS.auth-page.dark-theme .slds-input:hover {
+    border-color: #6675ff;
+}
+
+.THIS.auth-page.dark-theme .slds-input:focus {
+    border-color: #7b86ff;
+
+    box-shadow: 0 0 0 3px rgba(123, 134, 255, 0.16);
+}
+
+/* PASSWORD */
+.THIS .password-container {
+    position: relative;
+}
+
+/* .THIS .eye-icon {
+    position: absolute;
+    right: 10px;
+    top: 31px;
+    z-index: 10;
+} */
+
+.THIS .eye-icon .slds-button {
+    border: none;
+    background: transparent;
+    transition: transform 0.2s ease;
+}
+
+.THIS .eye-icon .slds-button:hover {
+    transform: scale(1.15);
+}
+
+/* BUTTONS */
+.THIS .btns1,
+.THIS .btns2 {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+}
+
+.THIS .btns1 .slds-button,
+.THIS .btns2 .slds-button {
+    min-height: 35px;
+    border-radius: 24px;
+    font-weight: 600;
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.25s ease;
+}
+
+.THIS .btns1 .login-btn,
+.THIS .btns2 .login-btn {
+    background-color: rgba(84, 105, 255, 0.15);
+    color: rgb(17 17 112 / 76%);
+    border: none;
+}
+.THIS .btns1 .signup-btn,
+.THIS .btns2 .signup-btn{
+    background-color: none;
+    color: rgb(17 17 112 / 76%);
+    border: 1px solid rgb(89 78 103 / 28%);
+}
+.THIS.auth-page.dark-theme .login-btn {
+    background-color: #5E33CD;
+    color: white;
+    border: none;
+}
+.THIS.auth-page.dark-theme .signup-btn{
+    background-color: none;
+    color: #5E33CD;
+    border: none;
+}
+
+.THIS .btns1 .slds-button:hover,
+.THIS .btns2 .slds-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+}
+
+.THIS .btns1 .slds-button:active,
+.THIS .btns2 .slds-button:active {
+    transform: translateY(0) scale(0.98);
+}
+
+/* ANIMATIONS */
+@keyframes cardEnter {
+
+    0% {
+        opacity: 0;
+        transform: translateY(35px) scale(0.96);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* REGISTER / LOGIN SWITCH ANIMATION */
+.THIS .slds-card {
+    animation: cardEnter 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* RESPONSIVE */
+@media only screen and (max-width: 768px) {
+
+    .THIS .auth-page {
+        height: calc(100vh - 180px);
+        min-height: 550px;
+        padding: 70px 15px 30px;
+    }
+
+    .THIS .slds-size_1-of-2 {
+        max-width: 100%;
+    }
+
+    .THIS .slds-card__body {
+        padding: 20px;
+    }
+
+    .THIS .cardBody {
+        padding: 20px;
+    }
+
+    .THIS .theme-toggle-wrapper {
+        top: 15px;
+        right: 15px;
+    }
+}
+
+/* REDUCED MOTION ACCESSIBILITY */
+@media (prefers-reduced-motion: reduce) {
+
+    .THIS *,
+    .THIS *::before,
+    .THIS *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* =========================================================
+   FULL PAGE CHATBOT
+   ========================================================= */
+
+.THIS.chat-wrapper {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: 192px;
+    bottom: 0;
+
+    width: 100%;
+    height: auto;
+
+    margin: 0;
+    padding: 0;
+
+    display: flex;
+    overflow: hidden;
+}
+
+
+.THIS>c-ChatUserList {
+    display: block;
+    width: 100%;
+    height: 100vh;
+}
+
+/* .THIS .auth-page {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    position: relative;
+    overflow: hidden;
+
+    display: flex;
+    flex-direction: column;
+} */
+
+/* When ChatUserList is displayed */
+.THIS .auth-page>c-ChatUserList {
+    display: block;
+    width: 100%;
+    height: 100%;
+    flex: 1;
+}
+
+/* Remove the login-content restrictions */
+.THIS .cb-login-content {
+    width: 100%;
+    height: auto;
+}
+
+/* =========================================================
+   BACKGROUND
+   ========================================================= */
+
+.THIS .theme-bg-orb {
+    position: absolute;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.THIS .theme-toggle-wrapper {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    z-index: 10;
+}
+
+/* =========================================================
+   LOGIN
+   ========================================================= */
+
+.THIS .cb-login-content {
+    position: relative;
+    z-index: 2;
+}
+
+/* =========================================================
+   REGISTER
+   ========================================================= */
+
+.THIS .register-wrapper {
+    width: 100%;
+    max-width: 100%;
+}
+
+.THIS .register-card-size {
+    width: 100%;
+}
+
+/* =========================================================
+   PASSWORD
+   ========================================================= */
+
+.THIS .password-container {
+    position: relative;
+}
+
+.THIS .eye-icon {
+    position: absolute;
+    right: 8px;
+    bottom: 3px;
+    z-index: 2;
+}
+
+/* =========================================================
+   BUTTONS
+   ========================================================= */
+
+.THIS .btns1,
+.THIS .btns2 {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.THIS .user-list {
+    height: 100%;
+}
+
+.THIS .chat-window {
+    height: 100%;
+    flex: 1;
+}

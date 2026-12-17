@@ -1,0 +1,4 @@
+<aura:event type="COMPONENT" description="Fired when an emoji is picked">
+    <aura:attribute name="emoji" type="String" />
+    <aura:attribute name="source" type="String" />
+</aura:event>

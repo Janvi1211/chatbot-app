@@ -1,0 +1,25 @@
+.THIS.emojiPopupMode {
+    width: 0;
+    height: 0;
+}
+
+.THIS.emojiPopupMode .emojiPicker {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: auto;
+    bottom: auto;
+    transform: none;
+    transform-origin: top left;
+    visibility: hidden;           /* JS makes it visible after positioning, so it never flashes at 0,0 */
+    z-index: 10001;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+} 
+
+.THIS .emojiSearchBar {
+    padding: 8px;
+}
+
+.THIS .emojiSearchBar input {
+    width: 100%;
+}

@@ -1,0 +1,109 @@
+<aura:component controller="ChatGroupController" access="global">
+    <aura:attribute name="groupId" type="String" />
+    <aura:attribute name="loggedInUserId" type="String" />
+    <aura:attribute name="users" type="Object[]" />
+    <aura:attribute name="theme" type="String" default="light" />
+
+    <aura:attribute name="groupName" type="String" default="" />
+    <aura:attribute name="editName" type="String" default="" />
+    <aura:attribute name="displayName" type="String" default="" />
+    <aura:attribute name="members" type="Object[]" />
+    <aura:attribute name="isAdmin" type="Boolean" default="false" />
+    <aura:attribute name="mode" type="String" default="view" />
+    <aura:attribute name="candidates" type="Object[]" />
+    <aura:attribute name="visible" type="Object[]" />
+    <aura:attribute name="selectedCount" type="Integer" default="0" />
+    <aura:attribute name="busy" type="Boolean" default="false" />
+    <aura:attribute name="error" type="String" default="" />
+
+    <aura:registerEvent name="groupEvt" type="c:ChatGroupEvt" />
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+
+    <div class="{!v.theme == 'dark' ? 'cgRoot cgDark' : 'cgRoot'}" onclick="{!c.close}">
+        <div class="cgBox" role="dialog" aria-modal="true" onclick="{!c.stop}">
+
+            <div class="cgHeader">
+                <h2 class="cgTitle">{!v.mode == 'add' ? 'Add members' : 'Group info'}</h2>
+                <button type="button" class="cgClose" title="Close" onclick="{!c.close}">✕</button>
+            </div>
+
+            <div class="cgBody">
+                <aura:if isTrue="{!v.mode == 'add'}">
+                    <!-- ============ ADD MEMBERS ============ -->
+                    <input type="text" class="cgInput" placeholder="Search users..." oninput="{!c.search}" />
+                    <div class="cgCount">{!v.selectedCount} selected</div>
+                    <ul class="cgList">
+                        <aura:iteration items="{!v.visible}" var="u">
+                            <li class="{!u.selected ? 'cgRow cgRowOn' : 'cgRow'}" data-id="{!u.Id}" onclick="{!c.toggle}">
+                                <span class="cgAvatar">{!u.Initials}</span>
+                                <span class="cgName">{!u.Full_Name__c}</span>
+                                <span class="{!u.selected ? 'cgCheck cgCheckOn' : 'cgCheck'}">✓</span>
+                            </li>
+                        </aura:iteration>
+                        <aura:if isTrue="{!empty(v.visible)}">
+                            <li class="cgEmpty">No users to add</li>
+                        </aura:if>
+                    </ul>
+
+                    <aura:set attribute="else">
+                        <!-- ============ INFO / EDIT ============ -->
+                        <label class="cgLabel">Group name</label>
+                        <aura:if isTrue="{!v.isAdmin}">
+                            <div class="cgNameRow">
+                                <input type="text" class="cgInput" maxlength="80" value="{!v.editName}"
+                                    placeholder="Add group name" oninput="{!c.nameInput}" />
+                                <button type="button" class="cgBtn cgBtnPrimary" onclick="{!c.saveName}"
+                                    disabled="{!or(v.busy, v.editName == v.groupName)}">Save</button>
+                            </div>
+                            <aura:set attribute="else">
+                                <div class="cgGroupName">{!v.displayName}</div>
+                            </aura:set>
+                        </aura:if>
+
+                        <div class="cgHeadingRow">
+                            <span class="cgHeading">{!v.members.length} members</span>
+                            <aura:if isTrue="{!v.isAdmin}">
+                                <button type="button" class="cgBtn" onclick="{!c.startAdd}">＋ Add members</button>
+                            </aura:if>
+                        </div>
+
+                        <ul class="cgList">
+                            <aura:iteration items="{!v.members}" var="m">
+                                <li class="cgRow cgRowStatic">
+                                    <span class="cgAvatar">{!m.initials}</span>
+                                    <span class="cgName">{!m.name}<aura:if isTrue="{!m.isMe}">&nbsp;(You)</aura:if></span>
+                                    <aura:if isTrue="{!m.isAdmin}">
+                                        <span class="cgBadge">{!m.isCreator ? 'Creator' : 'Admin'}</span>
+                                    </aura:if>
+                                    <aura:if isTrue="{!and(and(v.isAdmin, not(m.isMe)), not(m.isCreator))}">
+                                        <button type="button" class="cgLink" data-uid="{!m.userId}"
+                                            data-action="{!m.isAdmin ? 'demote' : 'promote'}"
+                                            onclick="{!c.memberAction}">{!m.isAdmin ? 'Remove admin' : 'Make admin'}</button>
+                                        <button type="button" class="cgLink cgLinkDanger" data-uid="{!m.userId}"
+                                            data-action="remove" onclick="{!c.memberAction}">Remove</button>
+                                    </aura:if>
+                                </li>
+                            </aura:iteration>
+                        </ul>
+                    </aura:set>
+                </aura:if>
+            </div>
+
+            <div class="cgFooter">
+                <aura:if isTrue="{!v.error != ''}">
+                    <span class="cgError">{!v.error}</span>
+                </aura:if>
+                <aura:if isTrue="{!v.mode == 'add'}">
+                    <button type="button" class="cgBtn" onclick="{!c.cancelAdd}">Back</button>
+                    <button type="button" class="cgBtn cgBtnPrimary" onclick="{!c.confirmAdd}"
+                        disabled="{!or(v.busy, v.selectedCount == 0)}">Add</button>
+                    <aura:set attribute="else">
+                        <button type="button" class="cgBtn cgBtnDanger" onclick="{!c.leave}"
+                            disabled="{!v.busy}">Exit group</button>
+                        <button type="button" class="cgBtn" onclick="{!c.close}">Close</button>
+                    </aura:set>
+                </aura:if>
+            </div>
+        </div>
+    </div>
+</aura:component>

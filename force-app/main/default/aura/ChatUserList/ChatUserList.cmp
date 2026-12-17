@@ -1,0 +1,453 @@
+<aura:component controller="ChatBotController" implements="flexipage:availableForAllPageTypes" access="global">
+
+    <aura:attribute name="users" type="Object[]" />
+    <aura:attribute name="selectedUser" type="Chat_User__c" />
+
+    <aura:attribute name="message" type="String" />
+    <aura:attribute name="messages" type="Chat_Room__c[]" />
+    <aura:attribute name="searchKeyword" type="String" />
+
+    <aura:attribute name="subscription" type="Object" />
+    <aura:attribute name="channel" type="String" default="/event/Chat_Message_Event__e" />
+    <aura:attribute name="isSubscribed" type="Boolean" default="false" />
+
+    <aura:attribute name="typingText" type="String" />
+    <aura:attribute name="unreadCount" type="Integer" default="0" />
+    <aura:attribute name="statusChannel" type="String" default="/event/Chat_Status_Event__e" />
+    <aura:attribute name="statusSubscription" type="Object" />
+    <aura:attribute name="heartbeatTimer" type="Object" />
+
+    <aura:attribute name="typingSubscription" type="Object" />
+    <aura:attribute name="typingChannel" type="String" default="/event/Chat_Typing_Event__e" />
+    <aura:attribute name="typingTimer" type="Object" />
+
+    <aura:attribute name="deliverySubscription" type="Object" />
+    <aura:attribute name="readSubscription" type="Object" />
+    <aura:attribute name="loggedInUserName" type="String" />
+    <aura:attribute name="chatTheme" type="String" default="light" />
+    <aura:attribute name="selectedUserInitials" type="String" />
+
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+    <aura:handler name="destroy" value="{!this}" action="{!c.onDestroy}" />
+
+    <!-- for emojies -->
+    <aura:attribute name="showEmojiPicker" type="Boolean" default="false" />
+    <aura:attribute name="recentEmojis" type="String[]" />
+    <aura:attribute name="categoryTabs" type="Object[]" />
+    <aura:attribute name="emojiData" type="Object" />
+
+    <!-- edit/delete msg -->
+    <aura:attribute name="editingMessageId" type="Id" />
+    <aura:attribute name="isEditing" type="Boolean" default="false" />
+    <aura:attribute name="editingAttachmentUrl" type="String" />
+    <aura:attribute name="editingAttachmentType" type="String" />
+    <aura:attribute name="editingRemoveAttachment" type="Boolean" default="false" />
+    <aura:attribute name="editSelectedFile" type="Object" />
+    <aura:attribute name="editFilePreviewUrl" type="String" />
+    <aura:attribute name="editFileType" type="String" />
+    <aura:attribute name="editFileName" type="String" />
+    <aura:attribute name="isEditDraggingFile" type="Boolean" default="false" />
+    <aura:attribute name="editText" type="String" />
+
+    <!-- delete confirmation popup -->
+    <aura:attribute name="showDeleteConfirm" type="Boolean" default="false" />
+    <aura:attribute name="messageToDelete" type="String" default="" />
+    <aura:attribute name="deleteMode" type="String" default="single" />
+
+    <aura:attribute name="canDeleteForEveryone" type="Boolean" default="false" />
+
+    <!-- CHAT 3-DOT MENU -->
+    <aura:attribute name="showChatMenu" type="Boolean" default="false" />
+
+    <!-- MULTI MESSAGE DELETE -->
+    <aura:attribute name="isSelectMode" type="Boolean" default="false" />
+    <aura:attribute name="selectedMessageIds" type="String[]" default="[]" />
+
+    <!-- file upload -->
+    <aura:attribute name="showAttachMenu" type="Boolean" default="false" />
+    <aura:attribute name="selectedFiles" type="Object[]" />
+    <aura:attribute name="showFilePreview" type="Boolean" default="false" />
+    <aura:attribute name="fileCaption" type="String" />
+    <aura:attribute name="activePreviewIndex" type="Integer" default="0" />
+
+    <aura:attribute name="isDraggingFile" type="Boolean" default="false" />
+    <aura:attribute name="showImagePreview" type="Boolean" default="false" />
+    <aura:attribute name="previewImageUrl" type="String" />
+
+    <aura:attribute name="searchResults" type="Object[]" default="[]" />
+    <aura:attribute name="isSearching" type="Boolean" default="false" />
+
+    <aura:attribute name="loggedInUserId" type="String" />
+    <aura:attribute name="showProfileMenu" type="Boolean" default="false" />
+
+    <aura:attribute name="showAttachmentViewer" type="Boolean" default="false" />
+    <aura:attribute name="attachmentViewerUrl" type="String" default="" />
+    <aura:attribute name="attachmentViewerName" type="String" default="" />
+    <aura:attribute name="attachmentViewerType" type="String" default="" />
+
+    <aura:attribute name="showCreateGroup" type="Boolean" default="false" />
+    <aura:attribute name="showGroupInfo" type="Boolean" default="false" />
+    <aura:attribute name="groupReceipts" type="Object" />
+
+    <aura:attribute name="searchQuery" type="String" default="" />
+
+    <aura:attribute name="openUserMenuId" type="String" default="" />
+    <aura:attribute name="userMenuStyle" type="String" default="" />
+    <aura:attribute name="userMenuIsPinned" type="Boolean" default="false" />
+
+    <aura:attribute name="userMenuIsMuted" type="Boolean" default="false" />
+
+    <aura:handler name="groupEvt" event="c:ChatGroupEvt" action="{!c.handleGroupEvt}" />
+
+    <aura:handler event="c:ChatNotificationEvt" action="{!c.handleNotificationEvt}" />
+    <aura:handler name="searchEvent" event="c:ChatSearchEvt" action="{!c.handleUserSearch}" />
+
+    <lightning:empApi aura:id="empApi" />
+
+    <div>
+        <div class="{!v.chatTheme == 'dark' ? 'chatContainer darkTheme' : 'chatContainer'}" aura:id="chatContainer">
+
+            <!-- LEFT PANEL -->
+            <div class="leftPanel slds-grid slds-grid_vertical">
+                <div class="header slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
+                    <div class="headerActions slds-grid slds-grid_vertical-align-center">
+                        <lightning:buttonIcon iconName="utility:groups" variant="border-filled" title="New group"
+                            alternativeText="New group" onclick="{!c.openCreateGroup}" />
+                        <div class="profileMenuWrap slds-is-relative">
+                            <button type="button" class="moreBtn" title="More options" aria-label="More options"
+                                onclick="{!c.toggleProfileMenu}">
+                                <button type="button" class="moreBtn" title="More options" aria-label="More options"
+                                    onclick="{!c.toggleProfileMenu}">
+                                    <lightning:icon iconName="utility:threedots_vertical" size="x-small"
+                                        alternativeText="More options" class="moreBtnIcon" />
+                                </button>
+                            </button>
+                            <aura:if isTrue="{!v.showProfileMenu}">
+                                <div class="profileMenu">
+                                    <div class="profileMenuHeader">{!v.loggedInUserName}</div>
+
+                                    <!-- Theme toggle -->
+                                    <div class="profileMenuItem profileMenuItemTheme" onclick="{!c.toggleTheme}">
+                                        <span class="profileMenuIconBox">
+                                            <aura:if isTrue="{!v.chatTheme == 'dark'}">
+                                                <span class="themeIcon themeIconSun" aria-hidden="true"></span>
+                                                <aura:set attribute="else">
+                                                    <span class="themeIcon themeIconMoon" aria-hidden="true"></span>
+                                                </aura:set>
+                                            </aura:if>
+                                        </span>
+                                        <span>{!v.chatTheme == 'dark' ? 'Light mode' : 'Dark mode'}</span>
+                                    </div>
+
+                                    <!-- Logout -->
+                                    <div class="profileMenuItem profileMenuItemLogout" onclick="{!c.logout}">
+                                        <span class="profileMenuIconBox">
+                                            <lightning:icon iconName="utility:logout" size="x-small"
+                                                alternativeText="Logout" class="profileMenuItemIcon" />
+                                        </span>
+                                        <span>Logout</span>
+                                    </div>
+                                </div>
+                            </aura:if>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="searchBox slds-form-element">
+                    <c:ChatSearch aura:id="userSearch" variant="field" items="{!v.users}" searchFields="Full_Name__c"
+                        idField="Id" placeholder="Search User..." minChars="1" searchOnEnter="true" autoFocus="false"
+                        showCount="false" showNavigation="false" showClose="false" theme="{!v.chatTheme}" />
+                </div>
+
+                <aura:if isTrue="{!v.isSearching}">
+                    <!-- SEARCH RESULT -->
+
+                    <aura:if isTrue="{!v.searchResults.length > 0}">
+                        <!-- SEARCH RESULT -->
+                        <div class="search-results">
+                            <aura:iteration items="{!v.searchResults}" var="user">
+                                <div class="search-result-user" onclick="{!c.selectUser}" data-id="{!user.Id}">
+                                    <div class="avatarWrapper">
+                                        <div class="avatar">
+                                            <aura:if isTrue="{!user.isGroup}">
+                                                <span class="groupAvatarIcon" aria-hidden="true"></span>
+                                                <aura:set attribute="else">
+                                                    {!user.Initials}
+                                                </aura:set>
+                                            </aura:if>
+                                        </div>
+                                        <aura:if isTrue="{!not(user.isGroup)}">
+                                            <span
+                                                class="{!user.Online_Status__c ? 'listStatusDot listOnlineDot' : 'listStatusDot listOfflineDot'}"></span>
+                                        </aura:if>
+                                    </div>
+                                    <div class="userInfo">
+                                        <div class="userName">
+                                            {!user.Full_Name__c}
+                                        </div>
+                                    </div>
+                                </div>
+                            </aura:iteration>
+                        </div>
+
+                        <aura:set attribute="else">
+                            <!-- NO RESULTS -->
+                            <div class="noResults">
+                                <lightning:icon iconName="utility:search" size="small" class="noResultsIcon" />
+                                <div class="noResultsText">No results found for '{!v.searchQuery}'</div>
+                            </div>
+                        </aura:set>
+                    </aura:if>
+
+
+
+                    <aura:set attribute="else">
+                        <!-- NORMAL FULL USER LIST -->
+                        <div class="userList">
+                            <aura:iteration items="{!v.users}" var="u">
+                                <div class="{!u.Id == v.selectedUser.Id ? 'userRow userRowActive' : 'userRow'}"
+                                    onclick="{!c.selectUser}" data-id="{!u.Id}">
+                                    <div class="avatarWrapper">
+                                        <div class="avatar">
+                                            <aura:if isTrue="{!u.isGroup}">
+                                                <span class="groupAvatarIcon" aria-hidden="true"></span>
+                                                <aura:set attribute="else">
+                                                    {!u.Initials}
+                                                </aura:set>
+                                            </aura:if>
+                                        </div>
+                                        <aura:if isTrue="{!not(u.isGroup)}">
+                                            <span
+                                                class="{!u.Online_Status__c ? 'listStatusDot listOnlineDot' : 'listStatusDot listOfflineDot'}"></span>
+                                        </aura:if>
+                                    </div>
+
+                                    <div class="userInfo">
+                                        <div class="userName">
+                                            {!u.Full_Name__c}
+                                            <aura:if isTrue="{!u.unreadCount > 0}">
+                                                <span class="badge">
+                                                    ({!u.unreadCount})
+                                                </span>
+                                            </aura:if>
+                                        </div>
+                                    </div>
+
+                                    <div
+                                        class="userRowIcons slds-grid slds-grid_vertical-align-center slds-shrink-none slds-m-left_auto">
+                                        <aura:if isTrue="{!u.isMuted}">
+                                            <span class="userMuteIcon" title="Muted"></span>
+                                        </aura:if>
+                                        <aura:if isTrue="{!u.isPinned}">
+                                            <span class="userPinIcon" title="Pinned"></span>
+                                        </aura:if>
+                                        <button type="button"
+                                            class="{!v.openUserMenuId == u.Id ? 'slds-button slds-button_icon slds-button_icon-bare slds-shrink-none userMoreBtn userMoreBtnOpen' : 'slds-button slds-button_icon slds-button_icon-bare slds-shrink-none userMoreBtn'}"
+                                            data-id="{!u.Id}" title="Menu" aria-label="Menu"
+                                            onclick="{!c.toggleUserMenu}">
+                                            <span class="userChevron"></span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </aura:iteration>
+                        </div>
+                    </aura:set>
+                </aura:if>
+                <aura:if isTrue="{!not(empty(v.openUserMenuId))}">
+                    <div class="userMenuPopup" style="{!v.userMenuStyle}">
+                        <div class="userMenuItem" data-id="{!v.openUserMenuId}" onclick="{!c.togglePinChat}">
+                            <span
+                                class="{!v.userMenuIsPinned ? 'userMenuIcon userMenuIconUnpin' : 'userMenuIcon userMenuIconPin'}"></span>
+                            <span>{!v.userMenuIsPinned ? 'Unpin chat' : 'Pin chat'}</span>
+                        </div>
+                        <div class="userMenuItem" data-id="{!v.openUserMenuId}" onclick="{!c.toggleMuteChat}">
+                            <span
+                                class="{!v.userMenuIsMuted ? 'userMenuIcon userMenuIconBell' : 'userMenuIcon userMenuIconMute'}"></span>
+                            <span>{!v.userMenuIsMuted ? 'Unmute chat' : 'Mute chat'}</span>
+                        </div>
+                        <div class="userMenuItem" data-id="{!v.openUserMenuId}" onclick="{!c.clearChatFromList}">
+                            <span class="userMenuIcon userMenuIconClear"></span>
+                            <span>Clear chat</span>
+                        </div>
+                    </div>
+                </aura:if>
+            </div>
+
+            <!-- CHAT CONVERSATION CHILD -->
+            <c:ChatConversation users="{!v.users}" selectedUser="{!v.selectedUser}" message="{!v.message}"
+                messages="{!v.messages}" searchKeyword="{!v.searchKeyword}" subscription="{!v.subscription}"
+                channel="{!v.channel}" isSubscribed="{!v.isSubscribed}" typingText="{!v.typingText}"
+                unreadCount="{!v.unreadCount}" statusChannel="{!v.statusChannel}"
+                statusSubscription="{!v.statusSubscription}" heartbeatTimer="{!v.heartbeatTimer}"
+                typingSubscription="{!v.typingSubscription}" typingChannel="{!v.typingChannel}"
+                typingTimer="{!v.typingTimer}" deliverySubscription="{!v.deliverySubscription}"
+                readSubscription="{!v.readSubscription}" loggedInUserName="{!v.loggedInUserName}"
+                chatTheme="{!v.chatTheme}" selectedUserInitials="{!v.selectedUserInitials}"
+                showEmojiPicker="{!v.showEmojiPicker}" recentEmojis="{!v.recentEmojis}" categoryTabs="{!v.categoryTabs}"
+                emojiData="{!v.emojiData}" editingMessageId="{!v.editingMessageId}" isEditing="{!v.isEditing}"
+                editingAttachmentUrl="{!v.editingAttachmentUrl}" editingAttachmentType="{!v.editingAttachmentType}"
+                editingRemoveAttachment="{!v.editingRemoveAttachment}" editSelectedFile="{!v.editSelectedFile}"
+                editFilePreviewUrl="{!v.editFilePreviewUrl}" editFileType="{!v.editFileType}"
+                editFileName="{!v.editFileName}" isEditDraggingFile="{!v.isEditDraggingFile}" editText="{!v.editText}"
+                showDeleteConfirm="{!v.showDeleteConfirm}" messageToDelete="{!v.messageToDelete}"
+                deleteMode="{!v.deleteMode}" canDeleteForEveryone="{!v.canDeleteForEveryone}"
+                showChatMenu="{!v.showChatMenu}" isSelectMode="{!v.isSelectMode}"
+                selectedMessageIds="{!v.selectedMessageIds}" showAttachMenu="{!v.showAttachMenu}"
+                selectedFiles="{!v.selectedFiles}" showFilePreview="{!v.showFilePreview}" fileCaption="{!v.fileCaption}"
+                activePreviewIndex="{!v.activePreviewIndex}" isDraggingFile="{!v.isDraggingFile}"
+                showImagePreview="{!v.showImagePreview}" previewImageUrl="{!v.previewImageUrl}"
+                loggedInUserId="{!v.loggedInUserId}" showAttachmentViewer="{!v.showAttachmentViewer}"
+                attachmentViewerUrl="{!v.attachmentViewerUrl}" attachmentViewerName="{!v.attachmentViewerName}"
+                attachmentViewerType="{!v.attachmentViewerType}" showGroupInfo="{!v.showGroupInfo}"
+                groupReceipts="{!v.groupReceipts}" />
+
+        </div>
+
+        <!-- Delete Confirmation Modal (WhatsApp style) -->
+        <aura:if isTrue="{!v.showDeleteConfirm}">
+            <section role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="delTitle"
+                class="{!'slds-modal slds-fade-in-open delModal ' + (v.chatTheme == 'dark' ? 'delModalDark' : '')}"
+                onclick="{!c.closeDeletePopup}">
+
+                <div class="slds-backdrop slds-backdrop_open delBackdrop"></div>
+
+                <div class="slds-modal__container delBox" onclick="{!c.stopDeletePopupClick}">
+                    <div class="slds-modal__content slds-p-around_large">
+                        <h2 id="delTitle" class="slds-text-heading_medium slds-m-bottom_medium">
+                            {!v.deleteMode == 'chat' ? 'Clear chat?' : 'Delete message?'}
+                        </h2>
+
+                        <aura:if isTrue="{!v.deleteMode == 'chat'}">
+                            <p class="slds-m-bottom_medium">Are you sure you want to delete the entire chat? This cannot
+                                be undone.</p>
+                        </aura:if>
+
+                        <div class="slds-grid slds-grid_vertical slds-grid_vertical-align-end delActions">
+                            <aura:if isTrue="{!v.deleteMode == 'chat'}">
+                                <button type="button" class="slds-button delBtn"
+                                    onclick="{!c.confirmDeleteMessage}">Clear chat</button>
+
+                                <aura:set attribute="else">
+                                    <aura:if isTrue="{!v.canDeleteForEveryone}">
+                                        <button type="button" class="slds-button delBtn"
+                                            onclick="{!c.deleteForEveryone}">Delete for everyone</button>
+                                    </aura:if>
+                                    <button type="button" class="slds-button delBtn" onclick="{!c.deleteForMe}">Delete
+                                        for me</button>
+                                </aura:set>
+                            </aura:if>
+                            <button type="button" class="slds-button delBtn"
+                                onclick="{!c.cancelDeleteMessage}">Cancel</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </aura:if>
+
+        <!-- Full Screen Image Preview -->
+        <aura:if isTrue="{!v.showImagePreview}">
+            <div class="imagePreviewOverlay" onclick="{!c.closeImagePreview}">
+                <span class="imagePreviewClose" onclick="{!c.closeImagePreview}">✕</span>
+                <a class="imagePreviewDownload" href="{!v.previewImageUrl}" target="_blank"
+                    onclick="{!c.stopDeletePopupClick}">⬇ Download</a>
+                <img src="{!v.previewImageUrl}" class="imagePreviewFull" onclick="{!c.stopDeletePopupClick}" />
+            </div>
+        </aura:if>
+
+        <!-- WhatsApp Style File/Image Send Preview -->
+        <aura:if isTrue="{!v.showFilePreview}">
+            <div class="waPreviewOverlay" tabindex="0" onkeydown="{!c.previewCaptionKeydown}">
+
+                <div class="waPreviewTop">
+                    <span class="waPreviewClose" onclick="{!c.closeFilePreviewModal}">✕</span>
+                    <aura:if isTrue="{!v.selectedFiles.length > 1}">
+                        <span class="waPreviewCounter">
+                            {!v.activePreviewIndex + 1} / {!v.selectedFiles.length}
+                        </span>
+                    </aura:if>
+                </div>
+
+                <div class="waPreviewMain">
+                    <aura:iteration items="{!v.selectedFiles}" var="f" indexVar="idx">
+                        <aura:if isTrue="{!idx == v.activePreviewIndex}">
+                            <aura:if isTrue="{!f.isImage}">
+                                <img src="{!f.dataUrl}" class="waPreviewMainImage" />
+                                <aura:set attribute="else">
+                                    <aura:if isTrue="{!f.isVideo}">
+                                        <video src="{!f.previewUrl}" class="waPreviewMainVideo" controls="true"></video>
+                                        <aura:set attribute="else">
+                                            <div class="waPreviewDocBox">
+                                                <span class="waPreviewDocIcon">📄</span>
+                                                <span class="waPreviewDocName">{!f.name}</span>
+                                            </div>
+                                        </aura:set>
+                                    </aura:if>
+                                </aura:set>
+                            </aura:if>
+                        </aura:if>
+                    </aura:iteration>
+                </div>
+
+                <aura:if isTrue="{!v.selectedFiles.length > 0}">
+                    <div class="waPreviewThumbStrip">
+                        <aura:iteration items="{!v.selectedFiles}" var="f" indexVar="idx">
+                            <div class="{!idx == v.activePreviewIndex ? 'waThumbItem waThumbItemActive' : 'waThumbItem'}"
+                                onclick="{!c.selectPreviewThumb}" data-index="{!idx}">
+                                <aura:if isTrue="{!f.isImage}">
+                                    <img src="{!f.dataUrl}" class="waThumbImg" />
+                                    <aura:set attribute="else">
+                                        <div class="waThumbDocChip">📄</div>
+                                    </aura:set>
+                                </aura:if>
+                                <span class="waThumbRemove" data-index="{!idx}"
+                                    onclick="{!c.removeSelectedFile}">✕</span>
+                            </div>
+                        </aura:iteration>
+                        <div class="waThumbAdd" onclick="{!c.triggerFileInput}">＋</div>
+                    </div>
+                </aura:if>
+
+                <div class="waPreviewFooter">
+                    <input type="text" class="waCaptionInput slds-input" value="{!v.fileCaption}"
+                        placeholder="Add a caption..." oninput="{!c.fileCaptionChanged}"
+                        onkeydown="{!c.previewCaptionKeydown}" />
+                    <span class="waSendBtn" onclick="{!c.sendPreviewFiles}">➤</span>
+                </div>
+            </div>
+        </aura:if>
+
+        <aura:if isTrue="{!v.showAttachmentViewer}">
+            <div class="attachmentViewer">
+                <div class="attachmentViewerHeader">
+                    <span class="attachmentViewerTitle">
+                        {!v.attachmentViewerName}
+                    </span>
+                    <button class="attachmentViewerClose" onclick="{!c.closeAttachmentViewer}">
+                        ✕
+                    </button>
+                </div>
+
+                <div class="attachmentViewerBody">
+                    <aura:if isTrue="{!v.attachmentViewerType == 'Image'}">
+                        <img src="{!v.attachmentViewerUrl}" class="attachmentViewerImage" />
+                        <aura:set attribute="else">
+                            <iframe src="{!v.attachmentViewerUrl}" class="attachmentViewerFrame">
+                            </iframe>
+                        </aura:set>
+                    </aura:if>
+                </div>
+            </div>
+        </aura:if>
+
+        <aura:if isTrue="{!v.showCreateGroup}">
+            <c:ChatCreateGroup users="{!v.users}" loggedInUserId="{!v.loggedInUserId}" theme="{!v.chatTheme}" />
+        </aura:if>
+        <aura:if isTrue="{!v.showGroupInfo}">
+            <c:ChatGroupInfo groupId="{!v.selectedUser.Id}" users="{!v.users}" loggedInUserId="{!v.loggedInUserId}"
+                theme="{!v.chatTheme}" />
+        </aura:if>
+
+        <c:ChatNotificationHost aura:id="notifHost" theme="{!v.chatTheme}" position="bottom-right" />
+    </div>
+
+</aura:component>

@@ -1,0 +1,90 @@
+<aura:component implements="flexipage:availableForAllPageTypes" access="global">
+
+    <!-- ===================== ATTRIBUTES ===================== -->
+    <aura:attribute name="gameMode" type="String" default="single" description="single or double"/>
+    <aura:attribute name="gameStarted" type="Boolean" default="false"/>
+    <aura:attribute name="cards" type="List" default="[]"/>
+    <aura:attribute name="flippedIndexes" type="List" default="[]"/>
+    <aura:attribute name="isBoardLocked" type="Boolean" default="false"/>
+    <aura:attribute name="currentPlayer" type="Integer" default="1"/>
+    <aura:attribute name="player1Score" type="Integer" default="0"/>
+    <aura:attribute name="player2Score" type="Integer" default="0"/>
+    <aura:attribute name="moves" type="Integer" default="0"/>
+    <aura:attribute name="matchedPairs" type="Integer" default="0"/>
+    <aura:attribute name="totalPairs" type="Integer" default="8"/>
+    <aura:attribute name="isGameOver" type="Boolean" default="false"/>
+    <aura:attribute name="resultMessage" type="String" default=""/>
+
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}"/>
+
+    <div class="memoryGameContainer">
+
+        <!-- ===================== START SCREEN ===================== -->
+        <aura:if isTrue="{!!v.gameStarted}">
+            <div class="startScreen">
+                <h1 class="gameTitle">🧠 Memory Match Game</h1>
+                <p class="gameSubtitle">Card ni pair match karo!</p>
+
+                <div class="modeSelection">
+                    <button class="{!'modeBtn ' + (v.gameMode == 'single' ? 'active' : '')}" onclick="{!c.selectSinglePlayer}">
+                        👤 Single Player
+                    </button>
+                    <button class="{!'modeBtn ' + (v.gameMode == 'double' ? 'active' : '')}" onclick="{!c.selectDoublePlayer}">
+                        👥 Two Player
+                    </button>
+                </div>
+
+                <button class="startBtn" onclick="{!c.startGame}">Start Game</button>
+            </div>
+        </aura:if>
+
+        <!-- ===================== GAME BOARD ===================== -->
+        <aura:if isTrue="{!v.gameStarted}">
+            <div class="gameArea">
+
+                <!-- Status Bar -->
+                <div class="statusBar">
+                    <aura:if isTrue="{!v.gameMode == 'single'}">
+                        <div class="statusItem">Moves: <b>{!v.moves}</b></div>
+                        <div class="statusItem">Pairs: <b>{!v.matchedPairs}</b> / {!v.totalPairs}</div>
+                    </aura:if>
+                    <aura:if isTrue="{!v.gameMode == 'double'}">
+                        <div class="{!'statusItem ' + (v.currentPlayer == 1 ? 'currentTurn' : '')}">
+                            🔵 Player 1: <b>{!v.player1Score}</b>
+                        </div>
+                        <div class="{!'statusItem ' + (v.currentPlayer == 2 ? 'currentTurn' : '')}">
+                            🔴 Player 2: <b>{!v.player2Score}</b>
+                        </div>
+                    </aura:if>
+                    <button class="resetBtn" onclick="{!c.resetGame}">🔄 Restart</button>
+                </div>
+
+                <!-- Card Grid -->
+                <div class="cardGrid">
+                    <aura:iteration items="{!v.cards}" var="card" indexVar="idx">
+                        <div class="{!'cardOuter ' + (card.isMatched ? 'matchedCard' : '')}"
+                             data-index="{!idx}"
+                             onclick="{!c.handleCardClick}">
+                            <div class="{!'cardInner ' + ((card.isFlipped || card.isMatched) ? 'flipped' : '')}">
+                                <div class="cardFace cardBack">❓</div>
+                                <div class="cardFace cardFront">{!card.symbol}</div>
+                            </div>
+                        </div>
+                    </aura:iteration>
+                </div>
+            </div>
+        </aura:if>
+
+        <!-- ===================== GAME OVER MODAL ===================== -->
+        <aura:if isTrue="{!v.isGameOver}">
+            <div class="modalOverlay">
+                <div class="modalBox">
+                    <h2>🎉 Game Over!</h2>
+                    <p class="resultText">{!v.resultMessage}</p>
+                    <button class="startBtn" onclick="{!c.resetGame}">Play Again</button>
+                </div>
+            </div>
+        </aura:if>
+
+    </div>
+</aura:component>

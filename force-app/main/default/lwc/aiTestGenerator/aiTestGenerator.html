@@ -1,0 +1,96 @@
+<template>
+
+    <div  class="slds-grid slds-grid_vertical-align-center custom-tab">
+        <div class={getSingleClass} data-id="single" onclick={activeTab}>Single Test Class Generator</div>
+        <div class={getMultiClass} data-id="multi" onclick={activeTab}>Multi Test Class Generator</div>
+    </div>
+
+    <template if:true={singleActive}>
+        <lightning-card title="AI Test Class Generator">
+
+            <div class="slds-p-around_medium">
+
+                <lightning-input class="slds-size_1-of-2" type="search" label="Search Apex Class" placeholder="Search..." onchange={handleSearch}> </lightning-input>
+                <br/>
+                <lightning-combobox class="slds-size_1-of-2" label="Select Apex Class" value={selectedClass} options={filteredOptions} onchange={handleSelect}></lightning-combobox>
+                <br/>
+
+                <div class="slds-grid action-btn">
+                    <!-- Refresh -->
+                    <button class="refresh-btn" onclick={loadClasses}>
+                        <span>Refresh</span>
+                        <lightning-icon icon-name="utility:refresh" size="xx-small" alternative-text="Refresh" variant="inverse"></lightning-icon>
+                    </button>
+                    <!-- Generate Test Class -->
+                    <button class="generate-btn" onclick={generate}>
+                        <span>Generate Test Class</span>
+                        <lightning-icon icon-name="utility:magicwand" size="xx-small" alternative-text="Generate Test Class" variant="inverse"></lightning-icon>
+                    </button>
+                </div>
+
+            </div>
+
+            <template if:true={isLoading}>
+                <lightning-spinner alternative-text="Loading"> </lightning-spinner>
+            </template>
+
+            <template if:true={selectedInfo}>
+                <div class="slds-p-around_medium">
+                    <lightning-layout multiple-rows>
+                        <lightning-layout-item size="4">
+                            <b>Name</b><br/>
+                            {selectedInfo.name}
+                        </lightning-layout-item>
+
+                        <lightning-layout-item size="4">
+                            <b>API Version</b><br/>
+                            {selectedInfo.apiVersion}
+                        </lightning-layout-item>
+
+                        <lightning-layout-item size="4">
+                            <b>Lines</b><br/>
+                            {selectedInfo.lineCount}
+                        </lightning-layout-item>
+                    </lightning-layout>
+                </div>
+
+            </template>
+
+            <template if:true={showCode}>
+                <div class="slds-grid slds-p-around_medium body">
+                    <div class="class-body">
+                        <div class="slds-grid slds-grid_align-spread class-header">Apex Class Source</div>
+                        <textarea class="custom-textarea" readonly >{classBody} </textarea>
+                    </div>
+                    <div class="class-body">
+                        <template if:true={showGeneratedCode}>                        
+                            <div class="slds-grid slds-grid_align-spread class-header">
+                                Generated Test Apex Class
+                                <div class="slds-grid action-btn">
+                                    <button class="copy-btn" onclick={copyGeneratedCode}>
+                                        <span>Copy</span>
+                                        <lightning-icon variant="inverse" icon-name="utility:copy" size="xx-small" alternative-text="Copy"></lightning-icon>
+                                    </button>
+                                    <button class="download-btn" onclick={downloadGeneratedCode}>
+                                        <span>Download</span>
+                                        <lightning-icon variant="inverse" icon-name="utility:download" size="xx-small" alternative-text="download"></lightning-icon>
+                                    </button>
+                                    <button class="save-btn" onclick={saveGenerateTestClass}>
+                                        <span>Save Test Class</span>
+                                        <lightning-icon variant="inverse" icon-name="utility:save" size="xx-small" alternative-text="save"></lightning-icon>
+                                    </button>
+                                </div>
+                            </div>
+                            <textarea class="custom-textarea" readonly>{generatedTestClass}</textarea>
+                        </template>
+                    </div>
+                </div>
+            </template>
+
+        </lightning-card>
+    </template>
+
+    <template if:true={multiActive}>
+        <c-apex-test-class-manager></c-apex-test-class-manager>
+    </template>
+</template>

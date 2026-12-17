@@ -1,0 +1,77 @@
+<template>
+    <section class="slds-modal slds-fade-in-open slds-modal_large" role="dialog" aria-modal="true">
+        <div class="slds-modal__container preview-container">
+            <header class="slds-modal__header">
+                <h2 class="slds-text-heading_medium">Preview: {className}</h2>
+            </header>
+
+            <div class="slds-modal__content slds-p-around_small preview-body">
+                <template if:true={isLoading}>
+                    <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+                </template>
+
+                <template if:true={message}>
+                    <p class="slds-text-color_weak slds-p-bottom_small">{message}</p>
+                </template>
+
+                <div class="preview-grid">
+                    <!-- Apex class -->
+                    <div class="preview-pane">
+                        <div class="pane-title">Apex Class: {className}</div>
+                        <div class="legend">
+                            <span class="legend-box line-covered"></span>Covered
+                            <span class="legend-box line-uncovered"></span>Uncovered
+                            <template if:true={hasPercent}>
+                                <span class="legend-percent">{percentLabel}</span>
+                            </template>
+                        </div>
+                        <div class="code-box">
+                            <template for:each={sourceLines} for:item="line">
+                                <div key={line.number} class={line.cssClass}>
+                                    <span class="line-no">{line.number}</span>
+                                    <span class="line-text">{line.text}</span>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+
+                    <!-- Test class(es) -->
+                    <div class="preview-pane">                                
+                        <template if:true={hasMultipleTests}>
+                            <lightning-combobox
+                                label="Show coverage by test class"
+                                value={selectedTest}
+                                options={testOptions}
+                                onchange={handleTestChange}>
+                            </lightning-combobox>
+                        </template>
+                        <template if:false={hasTests}>
+                            <div class="pane-title">Test Class</div>
+                            <p class="slds-text-color_weak">No test class found.</p>
+                        </template>
+
+                        <template for:each={visibleTests} for:item="test">
+                            <div key={test.name}>
+                                <div class="pane-title">Test Class: {test.name}</div>
+
+                                <div class="code-box">
+                                    <template for:each={test.lines} for:item="tline">
+                                        <div key={tline.number} class="code-line">
+                                            <span class="line-no">{tline.number}</span>
+                                            <span class="line-text">{tline.text}</span>
+                                        </div>
+                                    </template>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+
+            <footer class="slds-modal__footer">
+                <lightning-button label="Close" onclick={handleClosePreview}></lightning-button>
+            </footer>
+        </div>
+    </section>
+    <div class="slds-backdrop slds-backdrop_open"></div>
+</template>

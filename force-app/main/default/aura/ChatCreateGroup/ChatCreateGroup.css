@@ -1,0 +1,226 @@
+/* ---------- overlay + box ---------- */
+.THIS.cgRoot {
+    position: fixed;
+    top: 0; right: 0; bottom: 0; left: 0;
+    z-index: 999999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.45);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+}
+
+.THIS .cgBox {
+    width: 28rem;
+    max-width: 92%;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    background: #ffffff;
+    color: #181818;
+    border: 1px solid #e5eaf0;
+    border-radius: 12px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+    animation: cgOpen 0.22s ease-out;
+}
+
+.THIS .cgHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    border-bottom: 1px solid #e5eaf0;
+}
+
+.THIS .cgTitle { margin: 0; font-size: 16px; font-weight: 700; color: inherit; }
+
+.THIS .cgClose {
+    width: 28px; height: 28px;
+    border: none; border-radius: 50%;
+    background: transparent;
+    color: #6b7280;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+.THIS .cgClose:hover { background: #f0f4f8; color: #ea001e; }
+
+.THIS .cgBody { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 16px; }
+
+.THIS .cgFooter {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 12px 16px;
+    border-top: 1px solid #e5eaf0;
+}
+
+/* ---------- form ---------- */
+.THIS .cgLabel { display: block; margin-bottom: 4px; font-size: 12px; font-weight: 600; color: #56616f; }
+.THIS .cgLabelGap { margin-top: 14px; }
+
+.THIS .cgInput {
+    width: 100%;
+    height: 36px;
+    padding: 0 12px;
+    box-sizing: border-box;
+    border: 1px solid #dce3ea;
+    border-radius: 8px;
+    background: #f8fafc;
+    color: #20262d;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+.THIS .cgInput::placeholder { color: #9aa3ad; }
+.THIS .cgInput:focus {
+    background: #ffffff;
+    border-color: #0176d3;
+    box-shadow: 0 0 0 3px rgba(1, 118, 211, 0.10);
+}
+
+.THIS .cgNameRow { display: flex; gap: 8px; align-items: center; }
+.THIS .cgGroupName { font-size: 15px; font-weight: 600; }
+.THIS .cgCount { margin: 10px 0 4px; font-size: 12px; color: #6b7280; }
+
+.THIS .cgHeadingRow {
+    display: flex; align-items: center; justify-content: space-between;
+    margin: 16px 0 6px;
+}
+.THIS .cgHeading { font-size: 14px; font-weight: 700; }
+
+/* ---------- list ---------- */
+.THIS .cgList { list-style: none; margin: 0; padding: 0; }
+
+.THIS .cgRow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 8px;
+    border-bottom: 1px solid #eef1f5;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+.THIS .cgRow:hover { background: #f3f8fd; }
+.THIS .cgRowOn { background: #eaf5ff; }
+.THIS .cgRowStatic { cursor: default; }
+.THIS .cgRowStatic:hover { background: transparent; }
+
+.THIS .cgAvatar {
+    flex: 0 0 32px;
+    width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #0176d3, #0b5cab);
+    color: #ffffff;
+    font-size: 12px; font-weight: 700;
+}
+
+.THIS .cgName {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 14px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    text-transform: capitalize;
+}
+
+.THIS .cgCheck {
+    flex: 0 0 20px;
+    width: 20px; height: 20px;
+    display: flex; align-items: center; justify-content: center;
+    border: 2px solid #9aa3ad;
+    border-radius: 50%;
+    box-sizing: border-box;
+    background: transparent;
+    color: transparent;
+    font-size: 12px; font-weight: 700;
+}
+.THIS .cgCheckOn { background: #0176d3; border-color: #0176d3; color: #ffffff; }
+
+.THIS .cgEmpty { padding: 14px 8px; font-size: 13px; color: #8a949f; text-align: center; }
+
+.THIS .cgBadge {
+    flex: 0 0 auto;
+    padding: 1px 8px;
+    border-radius: 10px;
+    background: #eaf5ff;
+    color: #0176d3;
+    font-size: 11px; font-weight: 700;
+}
+
+/* ---------- buttons ---------- */
+.THIS .cgBtn {
+    height: 32px;
+    padding: 0 14px;
+    border: 1px solid #dce3ea;
+    border-radius: 16px;
+    background: #ffffff;
+    color: #0176d3;
+    font-size: 13px; font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.15s ease;
+}
+.THIS .cgBtn:hover { background: #f3f8fd; }
+.THIS .cgBtnPrimary { background: linear-gradient(135deg, #0176d3, #0b5cab); border-color: transparent; color: #ffffff; }
+.THIS .cgBtnPrimary:hover { background: linear-gradient(135deg, #0176d3, #0b5cab); transform: translateY(-1px); }
+.THIS .cgBtnDanger { color: #e53935; margin-right: auto; }
+.THIS .cgBtn[disabled] { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+.THIS .cgLink {
+    flex: 0 0 auto;
+    padding: 2px 6px;
+    border: none;
+    background: transparent;
+    color: #0176d3;
+    font-size: 12px; font-weight: 600;
+    cursor: pointer;
+    border-radius: 6px;
+}
+.THIS .cgLink:hover { background: #eef5fb; }
+.THIS .cgLinkDanger { color: #e53935; }
+.THIS .cgLinkDanger:hover { background: #fdecec; }
+
+.THIS .cgError { margin-right: auto; font-size: 12px; color: #e53935; }
+
+@keyframes cgOpen {
+    from { opacity: 0; transform: translateY(10px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* =====================  DARK THEME  ===================== */
+.THIS.cgDark .cgBox { background: #111c2c; color: #f1f5f9; border-color: #334155; }
+.THIS.cgDark .cgHeader, .THIS.cgDark .cgFooter { border-color: #334155; }
+.THIS.cgDark .cgClose { color: #aab4c3; }
+.THIS.cgDark .cgClose:hover { background: #263c55; color: #ff6b6b; }
+
+.THIS.cgDark .cgLabel, .THIS.cgDark .cgCount { color: #aab4c3; }
+.THIS.cgDark .cgInput { background: #172334; color: #f1f5f9; border-color: #475569; }
+.THIS.cgDark .cgInput::placeholder { color: #aebdce; opacity: 1; }
+.THIS.cgDark .cgInput:focus { background: #172334; border-color: #1b96ff; box-shadow: 0 0 0 3px rgba(27, 150, 255, 0.18); }
+
+.THIS.cgDark .cgRow { border-bottom-color: #233650; }
+.THIS.cgDark .cgRow:hover { background: #1d2d44; }
+.THIS.cgDark .cgRowOn { background: #263c55; }
+.THIS.cgDark .cgRowStatic:hover { background: transparent; }
+.THIS.cgDark .cgName { color: #f1f5f9; }
+.THIS.cgDark .cgEmpty { color: #aab4c3; }
+.THIS.cgDark .cgCheck { border-color: #64748b; }
+.THIS.cgDark .cgCheckOn { background: #1b96ff; border-color: #1b96ff; color: #ffffff; }
+.THIS.cgDark .cgBadge { background: #263c55; color: #6cb8ff; }
+
+.THIS.cgDark .cgBtn { background: #172334; border-color: #3b506b; color: #1b96ff; }
+.THIS.cgDark .cgBtn:hover { background: #263c55; }
+.THIS.cgDark .cgBtnPrimary { background: linear-gradient(135deg, #0176d3, #0b5cab); border-color: transparent; color: #ffffff; }
+.THIS.cgDark .cgBtnPrimary:hover { background: linear-gradient(135deg, #0176d3, #0b5cab); }
+.THIS.cgDark .cgBtnDanger { color: #ff6b6b; }
+.THIS.cgDark .cgLink { color: #6cb8ff; }
+.THIS.cgDark .cgLink:hover { background: #263c55; }
+.THIS.cgDark .cgLinkDanger { color: #ff6b6b; }
+.THIS.cgDark .cgLinkDanger:hover { background: #3a2230; }
+.THIS.cgDark .cgError { color: #ff6b6b; }
+
+.THIS.cgDark .cgBody::-webkit-scrollbar { width: 6px; }
+.THIS.cgDark .cgBody::-webkit-scrollbar-thumb { background: #475569; border-radius: 10px; }

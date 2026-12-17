@@ -1,0 +1,68 @@
+<aura:component access="global">
+    <!-- two-way bound with parent (parent can still close it via set("v.showEmojiPicker", false)) -->
+    <aura:attribute name="isOpen" type="Boolean" default="false" />
+    <aura:attribute name="theme" type="String" default="light" />
+
+    <!-- data (passed in, so any parent can supply its own) -->
+    <aura:attribute name="emojiData" type="Object" />
+    <aura:attribute name="categoryTabs" type="Object[]" />
+    <aura:attribute name="recentEmojis" type="String[]" />
+
+    <!-- config -->
+    <aura:attribute name="storageKey" type="String" default="chatRecentEmojis" />
+    <aura:attribute name="maxRecent" type="Integer" default="24" />
+
+    <!-- callback to parent: receives param "emoji" -->
+    <aura:registerEvent name="emojiSelected" type="c:EmojiSelectedEvt" />
+
+    <!-- internal state -->
+    <aura:attribute name="activeCategory" type="String" default="recent" />
+    <aura:attribute name="currentEmojis" type="Object[]" />
+    <aura:attribute name="emojiSearchTerm" type="String" />
+
+    <aura:attribute name="source" type="String" default="composer" />
+    <aura:attribute name="showButton" type="Boolean" default="true" />
+    <aura:attribute name="popupMode" type="Boolean" default="false" />
+
+    <aura:attribute name="anchorRect" type="Object" />
+    <aura:handler name="change" value="{!v.anchorRect}" action="{!c.handleAnchorChange}" />
+
+    <aura:handler name="change" value="{!v.isOpen}" action="{!c.handleOpenChange}" />
+    <aura:handler name="change" value="{!v.emojiData}" action="{!c.handleDataChange}" />
+    <aura:handler name="destroy" value="{!this}" action="{!c.handleDestroy}" />
+
+    <div class="{!join(' ', 'emojiWrapper',
+        v.theme == 'dark' ? 'darkTheme' : '',
+        v.popupMode ? 'emojiPopupMode' : '')}">
+        <aura:if isTrue="{!v.showButton}">
+            <span class="emojiBtn" onclick="{!c.toggleEmojiPicker}">😊</span>
+        </aura:if>
+
+        <aura:if isTrue="{!v.isOpen}">
+            <div class="emojiPicker" aura:id="emojiPicker" onclick="{!c.stopEmojiPickerClick}">
+
+                <div class="emojiTabs">
+                    <aura:iteration items="{!v.categoryTabs}" var="cat">
+                        <span class="{!v.activeCategory == cat.key ? 'emojiTabIcon activeTab' : 'emojiTabIcon'}"
+                            onclick="{!c.switchCategory}" data-cat="{!cat.key}" title="{!cat.key}">{!cat.icon}</span>
+                    </aura:iteration>
+                </div>
+
+                <div class="emojiSearchBar">
+                    <lightning:input aura:id="emojiSearchInput" type="search" value="{!v.emojiSearchTerm}"
+                        placeholder="Search emoji" onkeyup="{!c.searchEmoji}" variant="label-hidden" />
+                </div>
+
+                <div class="emojiGrid">
+                    <aura:iteration items="{!v.currentEmojis}" var="emo">
+                        <span class="emojiItem" onclick="{!c.selectEmoji}" data-emoji="{!emo.e}"
+                            title="{!emo.n}">{!emo.e}</span>
+                    </aura:iteration>
+                    <aura:if isTrue="{!empty(v.currentEmojis)}">
+                        <div class="noEmojiFound">No emoji found</div>
+                    </aura:if>
+                </div>
+            </div>
+        </aura:if>
+    </div>
+</aura:component>

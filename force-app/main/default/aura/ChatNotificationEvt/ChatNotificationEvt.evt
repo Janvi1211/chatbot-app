@@ -1,0 +1,5 @@
+<aura:event type="APPLICATION" description="Fired when a notification toast / browser notification is clicked">
+    <aura:attribute name="action" type="String" description="e.g. OPEN_CHAT" />
+    <aura:attribute name="targetId" type="String" description="Id the action applies to (e.g. sender user Id)" />
+    <aura:attribute name="notificationId" type="String" />
+</aura:event>

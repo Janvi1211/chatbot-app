@@ -1,0 +1,66 @@
+<aura:component controller="ChatGroupController" access="global">
+    <aura:attribute name="messageId" type="String" />
+    <aura:attribute name="userId" type="String" />
+    <aura:attribute name="theme" type="String" default="light" />
+    <aura:attribute name="visible" type="Boolean" default="true" />
+
+    <aura:attribute name="loading" type="Boolean" default="true" />
+    <aura:attribute name="error" type="String" default="" />
+    <aura:attribute name="preview" type="String" default="" />
+    <aura:attribute name="sentLabel" type="String" default="" />
+    <aura:attribute name="sections" type="Object[]" />
+
+    <!-- parent can refresh the panel without closing it: cmp.find("msgInfo").reload() -->
+    <aura:method name="reload" action="{!c.reload}" />
+
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+    <aura:handler name="change" value="{!v.messageId}" action="{!c.messageChanged}" />
+
+    <div class="{!v.theme == 'dark' ? 'miPanel miDark' : 'miPanel'}">
+        <div class="miInner">
+
+            <div class="miHeader">
+                <button type="button" class="miClose" title="Close" onclick="{!c.close}">✕</button>
+                <h2 class="miTitle">Message info</h2>
+            </div>
+
+            <div class="miBody">
+                <aura:if isTrue="{!v.loading}">
+                    <div class="miState">Loading...</div>
+                </aura:if>
+
+                <aura:if isTrue="{!not(empty(v.error))}">
+                    <div class="miState miStateError">{!v.error}</div>
+                </aura:if>
+
+                <aura:if isTrue="{!and(not(v.loading), empty(v.error))}">
+                    <div class="miPreviewWrap">
+                        <div class="miPreview">
+                            <div class="miPreviewText">{!v.preview}</div>
+                            <div class="miPreviewTime">{!v.sentLabel}</div>
+                        </div>
+                    </div>
+
+                    <aura:iteration items="{!v.sections}" var="s">
+                        <div class="miSection">
+                            <div class="miSectionHead">
+                                <span class="{!'miDot ' + s.dotClass}"></span>
+                                <span class="miSectionTitle">{!s.title}</span>
+                                <span class="miSectionCount">{!s.rows.length}</span>
+                            </div>
+                            <ul class="miList">
+                                <aura:iteration items="{!s.rows}" var="m">
+                                    <li class="miRow">
+                                        <span class="miAvatar">{!m.initials}</span>
+                                        <span class="miName">{!m.name}</span>
+                                        <span class="miTime">{!m.timeLabel}</span>
+                                    </li>
+                                </aura:iteration>
+                            </ul>
+                        </div>
+                    </aura:iteration>
+                </aura:if>
+            </div>
+        </div>
+    </div>
+</aura:component>

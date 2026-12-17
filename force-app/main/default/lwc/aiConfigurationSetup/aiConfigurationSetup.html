@@ -1,0 +1,45 @@
+<template>
+    <section class="slds-modal slds-fade-in-open" role="dialog" aria-modal="true">
+        <div class="slds-modal__container ai-container">
+            <header class="slds-modal__header">
+                <h2 class="slds-text-heading_medium">{title}</h2>
+            </header>
+
+            <div class="slds-modal__content slds-p-around_medium">
+                <p class="slds-p-bottom_small slds-text-color_weak">
+                    Select a platform for AI generation and enter your API key. The key is stored securely in a protected setting and is never shown again after saving. AI calls work only after the key is configured.
+                </p>
+
+                <lightning-radio-group label="Platform" options={providerOptions} value={provider} type="button" onchange={handleProviderChange}></lightning-radio-group>
+                <div class="key-field slds-m-top_small">
+                    <lightning-input class="key-input" type={keyInputType} label={keyLabel} value={apiKey} placeholder={keyPlaceholder} onchange={handleKeyChange} required={keyRequired}></lightning-input>
+                    <lightning-button-icon class="key-toggle" icon-name={keyToggleIcon} variant="bare" alternative-text={keyToggleLabel} title={keyToggleLabel} onclick={toggleKeyVisibility}></lightning-button-icon>
+                </div>
+                <lightning-input class="slds-m-top_small" type="text" label="Model (optional)" placeholder={modelPlaceholder} value={model} onchange={handleModelChange}></lightning-input>
+
+                <template if:true={statusMessage}>
+                    <p class="slds-text-color_weak slds-m-top_small">{statusMessage}</p>
+                </template>
+                <template if:true={errorMessage}>
+                    <p class="slds-text-color_error slds-m-top_small">{errorMessage}</p>
+                </template>
+
+                <p class="slds-text-body_small slds-text-color_weak slds-m-top_small">
+                    Your Apex source code will be sent to the selected AI platform.
+                </p>
+            </div>
+
+            <footer class="slds-modal__footer">
+                <lightning-button label="Cancel" onclick={handleCancel} disabled={isSaving}></lightning-button>
+
+                <template if:true={showKeyFields}>
+                    <lightning-button class="slds-m-left_x-small" variant="brand" label={saveLabel} onclick={handleSave} disabled={isSaving}></lightning-button>
+                </template>
+                <template if:false={showKeyFields}>
+                    <lightning-button class="slds-m-left_x-small" variant="brand" label="Check again" onclick={handleRecheck} disabled={isSaving}></lightning-button>
+                </template>
+            </footer>
+        </div>
+    </section>
+    <div class="slds-backdrop slds-backdrop_open"></div>
+</template>
